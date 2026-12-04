@@ -2,7 +2,7 @@
 
 - **Status:** Proposed
 - **Milestone:** M4 — Water model
-- **Owner:** Unassigned
+- **Primary Owner:** Purnama Ramadhansyah
 - **Related requirements:** SPEC §§4.3–4.5, 8.2, 10–12
 - **Blocked by:** TICKET-004, TICKET-009, TICKET-013, TICKET-015, approval of the shared irrigation-event contract
 

@@ -2,7 +2,7 @@
 
 - **Status:** Proposed
 - **Milestone:** M2 — Simulator
-- **Owner:** Unassigned
+- **Primary Owner:** Akbar Bintang Kusuma
 - **Related requirements:** SPEC §§4–6, 7.1–7.2, 17.5
 - **Blocked by:** TICKET-001, TICKET-009
 

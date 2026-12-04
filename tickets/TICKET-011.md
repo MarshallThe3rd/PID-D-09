@@ -2,7 +2,7 @@
 
 - **Status:** Proposed
 - **Milestone:** M2 — Data quality
-- **Owner:** Unassigned
+- **Primary Owner:** Akbar Bintang Kusuma
 - **Related requirements:** SPEC §§7.3–7.5, 17.5
 - **Blocked by:** TICKET-001, TICKET-009, TICKET-010
 

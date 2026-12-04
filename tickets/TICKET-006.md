@@ -2,7 +2,7 @@
 
 - **Status:** Blocked; team information not supplied
 - **Milestone:** M0 — Team setup
-- **Owner:** Unassigned
+- **Primary Owner:** Akbar Bintang Kusuma
 - **Related requirements:** SPEC §§17.7, 18, 20
 - **Blocked by:** Names, student identifiers, and capabilities of all three members
 

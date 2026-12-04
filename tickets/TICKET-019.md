@@ -2,7 +2,7 @@
 
 - **Status:** Proposed
 - **Milestone:** M5 — Historical data
-- **Owner:** Unassigned
+- **Primary Owner:** Gandung Bisma Alvareza
 - **Related requirements:** SPEC §§7.1, 7.3, 15, 17.5
 - **Blocked by:** TICKET-008, TICKET-009, TICKET-010, TICKET-011
 

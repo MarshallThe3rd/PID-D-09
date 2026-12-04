@@ -2,7 +2,7 @@
 
 - **Status:** Proposed
 - **Milestone:** M6 — Dashboard
-- **Owner:** Unassigned
+- **Primary Owner:** Gandung Bisma Alvareza
 - **Related requirements:** SPEC §§3.3, 15.4, 17.4
 - **Blocked by:** TICKET-007, TICKET-014, TICKET-015, TICKET-016, TICKET-018, TICKET-020, TICKET-021, TICKET-022
 

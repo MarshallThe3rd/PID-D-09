@@ -2,7 +2,7 @@
 
 - **Status:** Proposed
 - **Milestone:** M2 — Live ingestion
-- **Owner:** Unassigned
+- **Primary Owner:** Akbar Bintang Kusuma
 - **Related requirements:** SPEC §§3.1, 7.1, 16.1
 - **Blocked by:** TICKET-002, TICKET-007, TICKET-010, TICKET-011
 

@@ -2,7 +2,7 @@
 
 - **Status:** Proposed
 - **Milestone:** M3 — ET calculations
-- **Owner:** Unassigned
+- **Primary Owner:** Purnama Ramadhansyah
 - **Related requirements:** SPEC §§4.2–4.3, 10
 - **Blocked by:** TICKET-003, TICKET-004, TICKET-009, TICKET-013
 
