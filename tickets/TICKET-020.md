@@ -2,7 +2,7 @@
 
 - **Status:** Proposed
 - **Milestone:** M5 — Warehouse
-- **Owner:** Unassigned
+- **Primary Owner:** Gandung Bisma Alvareza
 - **Related requirements:** SPEC §§3.3, 15.1–15.2
 - **Blocked by:** TICKET-001, TICKET-008, TICKET-009
 

@@ -2,7 +2,7 @@
 
 - **Status:** Proposed
 - **Milestone:** M1 — Foundation
-- **Owner:** Unassigned
+- **Primary Owner:** Gandung Bisma Alvareza
 - **Related requirements:** SPEC §§3.2–3.3, 7.3, 16
 - **Blocked by:** TICKET-001, TICKET-002, TICKET-007
 

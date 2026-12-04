@@ -2,7 +2,7 @@
 
 - **Status:** Proposed
 - **Milestone:** M6 — Integration
-- **Owner:** Unassigned; team-wide review
+- **Primary Owner:** Akbar Bintang Kusuma (team-wide review)
 - **Related requirements:** SPEC §§2, 7–17
 - **Blocked by:** TICKET-005, TICKET-007 through TICKET-023
 

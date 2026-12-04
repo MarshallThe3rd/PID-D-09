@@ -2,7 +2,7 @@
 
 - **Status:** Proposed; requirements-validation work
 - **Milestone:** M0 — Decisions
-- **Owner:** Unassigned
+- **Primary Owner:** Akbar Bintang Kusuma
 - **Related requirements:** SPEC §§2, 17–18; Open Decision 5
 - **Blocked by:** Access to the official assignment specification/rubric
 

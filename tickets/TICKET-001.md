@@ -2,7 +2,7 @@
 
 - **Status:** Proposed; decision work only
 - **Milestone:** M0 — Decisions
-- **Owner:** Unassigned
+- **Primary Owner:** Akbar Bintang Kusuma
 - **Related requirements:** SPEC §§5.1–5.3, 7.4; Open Decision 1
 - **Blocked by:** None
 

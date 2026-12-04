@@ -2,7 +2,7 @@
 
 **Baseline:** the approved [SPEC.md](../SPEC.md)
 **Status:** planning only; implementation is not authorized
-**Assignments:** all owners remain unassigned until the three members' names and capabilities are provided.
+**Assignments:** team-approved primary owners are listed in the ticket index and grouped below.
 
 ## Decision register updates
 
@@ -17,33 +17,33 @@ This register records the decisions updated by this synchronization; all other d
 
 ## Ticket index and dependencies
 
-| ID | Milestone | Ticket | Depends on |
-|---|---|---|---|
-| TICKET-001 | M0 — Decisions | Finalize telemetry schema and identity | — |
-| TICKET-002 | M0 — Decisions | Select compatible local stack and bridge | — |
-| TICKET-003 | M0 — Decisions | Verify FAO-56 calculation contract | — |
-| TICKET-004 | M0 — Decisions | Define event-time ordering and finalization | — |
-| TICKET-005 | M0 — Decisions | Verify lecturer rubric against SPEC | — |
-| TICKET-006 | M0 — Team setup | Record team capabilities and allocate owners | Team roster |
-| TICKET-007 | M1 — Foundation | Provision Docker Compose platform | 002, 005 |
-| TICKET-008 | M1 — Foundation | Initialize MongoDB and MySQL data stores | 001, 002, 007 |
-| TICKET-009 | M1 — Foundation | Implement effective-dated master configuration | 001, 008 |
-| TICKET-010 | M2 — Simulator | Build deterministic device simulator | 001, 009 |
-| TICKET-011 | M2 — Data quality | Implement dirty-data injection and validation | 001, 009, 010 |
-| TICKET-012 | M2 — Live ingestion | Publish MQTT and bridge to Kafka | 002, 007, 010, 011 |
-| TICKET-013 | M3 — Streaming core | Process event time, dedupe, quarantine, and persist raw | 004, 008, 011, 012 |
-| TICKET-014 | M3 — Streaming outputs | Build window KPIs, soil alerts, and rain state | 004, 008, 013 |
-| TICKET-015 | M3 — ET calculations | Implement hourly provisional and daily final ET₀ | 003, 004, 009, 013 |
-| TICKET-016 | M4 — Water model | Implement water balance and soil correction | 004, 009, 013, 015; shared event contract |
-| TICKET-017 | M4 — Irrigation logic | Implement recommendation and rain-suppression lifecycle | 004, 009, 014, 016 |
-| TICKET-018 | M4 — Actuation | Implement deterministic operator and simulated valve | 010, 014; shared event contract; 017 for integration only |
-| TICKET-019 | M5 — Historical data | Generate and idempotently bulk-load seven-day raw data | 008, 009, 010, 011 |
-| TICKET-020 | M5 — Warehouse | Create star-schema dimensions and facts | 001, 008, 009 |
-| TICKET-021 | M5 — Warehouse ETL | Build chunked Airflow/Pandas incremental ETL | 015, 016, 018, 019, 020 |
-| TICKET-022 | M5 — Reconciliation | Reconcile late data with versioned historical results | 004, 019, 020, 021 |
-| TICKET-023 | M6 — Dashboard | Provision Grafana real-time and historical views | 007, 014, 015, 016, 018, 020, 021, 022 |
-| TICKET-024 | M6 — Integration | Verify end-to-end acceptance and reproducibility | 007–023, 005 |
-| TICKET-025 | M6 — Delivery | Complete project documentation and final evidence | 006, 024 |
+| ID | Milestone | Ticket | Depends on | Primary owner |
+|---|---|---|---|---|
+| TICKET-001 | M0 — Decisions | Finalize telemetry schema and identity | — | Akbar Bintang Kusuma |
+| TICKET-002 | M0 — Decisions | Select compatible local stack and bridge | — | Akbar Bintang Kusuma |
+| TICKET-003 | M0 — Decisions | Verify FAO-56 calculation contract | — | Purnama Ramadhansyah |
+| TICKET-004 | M0 — Decisions | Define event-time ordering and finalization | — | Purnama Ramadhansyah |
+| TICKET-005 | M0 — Decisions | Verify lecturer rubric against SPEC | — | Akbar Bintang Kusuma |
+| TICKET-006 | M0 — Team setup | Record team capabilities and allocate owners | Team roster | Akbar Bintang Kusuma |
+| TICKET-007 | M1 — Foundation | Provision Docker Compose platform | 002, 005 | Akbar Bintang Kusuma |
+| TICKET-008 | M1 — Foundation | Initialize MongoDB and MySQL data stores | 001, 002, 007 | Gandung Bisma Alvareza |
+| TICKET-009 | M1 — Foundation | Implement effective-dated master configuration | 001, 008 | Gandung Bisma Alvareza |
+| TICKET-010 | M2 — Simulator | Build deterministic device simulator | 001, 009 | Akbar Bintang Kusuma |
+| TICKET-011 | M2 — Data quality | Implement dirty-data injection and validation | 001, 009, 010 | Akbar Bintang Kusuma |
+| TICKET-012 | M2 — Live ingestion | Publish MQTT and bridge to Kafka | 002, 007, 010, 011 | Akbar Bintang Kusuma |
+| TICKET-013 | M3 — Streaming core | Process event time, dedupe, quarantine, and persist raw | 004, 008, 011, 012 | Purnama Ramadhansyah |
+| TICKET-014 | M3 — Streaming outputs | Build window KPIs, soil alerts, and rain state | 004, 008, 013 | Purnama Ramadhansyah |
+| TICKET-015 | M3 — ET calculations | Implement hourly provisional and daily final ET₀ | 003, 004, 009, 013 | Purnama Ramadhansyah |
+| TICKET-016 | M4 — Water model | Implement water balance and soil correction | 004, 009, 013, 015; shared event contract | Purnama Ramadhansyah |
+| TICKET-017 | M4 — Irrigation logic | Implement recommendation and rain-suppression lifecycle | 004, 009, 014, 016 | Purnama Ramadhansyah |
+| TICKET-018 | M4 — Actuation | Implement deterministic operator and simulated valve | 010, 014; shared event contract; 017 for integration only | Akbar Bintang Kusuma |
+| TICKET-019 | M5 — Historical data | Generate and idempotently bulk-load seven-day raw data | 008, 009, 010, 011 | Gandung Bisma Alvareza |
+| TICKET-020 | M5 — Warehouse | Create star-schema dimensions and facts | 001, 008, 009 | Gandung Bisma Alvareza |
+| TICKET-021 | M5 — Warehouse ETL | Build chunked Airflow/Pandas incremental ETL | 015, 016, 018, 019, 020 | Gandung Bisma Alvareza |
+| TICKET-022 | M5 — Reconciliation | Reconcile late data with versioned historical results | 004, 019, 020, 021 | Gandung Bisma Alvareza |
+| TICKET-023 | M6 — Dashboard | Provision Grafana real-time and historical views | 007, 014, 015, 016, 018, 020, 021, 022 | Gandung Bisma Alvareza |
+| TICKET-024 | M6 — Integration | Verify end-to-end acceptance and reproducibility | 007–023, 005 | Akbar Bintang Kusuma |
+| TICKET-025 | M6 — Delivery | Complete project documentation and final evidence | 006, 024 | Gandung Bisma Alvareza |
 
 `TICKET-006` is blocked until team information is supplied, but it is not on the technical critical path. TICKET-001–006 cover the six original SPEC open decisions; implementation tickets that depend on them must not bypass those decisions.
 
@@ -97,17 +97,15 @@ In parallel after their prerequisites:
 - TICKET-023 waits for TICKET-022 so reconciled and superseded results are available to its historical panels.
 - TICKET-006 can proceed when the roster is known without blocking technical work.
 
-## Three-member work planning
+## Primary owner assignment summary
 
-These are suggested work lanes, not assignments. Confirm each member's capabilities and workload before assigning tickets; leave all names/owners unset until then.
+| Primary owner | Tickets |
+|---|---|
+| Akbar Bintang Kusuma | TICKET-001, 002, 005, 006, 007, 010, 011, 012, 018, 024 |
+| Purnama Ramadhansyah | TICKET-003, 004, 013, 014, 015, 016, 017 |
+| Gandung Bisma Alvareza | TICKET-008, 009, 019, 020, 021, 022, 023, 025 |
 
-| Placeholder lane | Candidate focus | Candidate ticket range |
-|---|---|---|
-| Member A — unassigned | Local platform, master data, simulator, MQTT/Kafka ingress | TICKET-007–012 |
-| Member B — unassigned | Data quality, Spark event-time processing, ET₀, streaming tests | TICKET-003, TICKET-013–015 |
-| Member C — unassigned | Water/irrigation lifecycle, backfill, warehouse, Grafana | TICKET-016–023 |
-
-TICKET-001–006, 024, and 025 require team-wide review or coordination. Use feature branches and PR review so each member has visible, explainable contributions; do not assign a person based on this placeholder plan.
+TICKET-001–006, 024, and 025 require team-wide review or coordination. Use feature branches and PR review so each member has visible, explainable contributions.
 
 ## Cross-cutting risks and blockers
 

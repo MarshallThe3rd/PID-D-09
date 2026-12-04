@@ -2,7 +2,7 @@
 
 - **Status:** Proposed; research/decision work
 - **Milestone:** M0 — Decisions
-- **Owner:** Unassigned
+- **Primary Owner:** Purnama Ramadhansyah
 - **Related requirements:** SPEC §§4.2–4.3, 10; Open Decision 3
 - **Blocked by:** None
 

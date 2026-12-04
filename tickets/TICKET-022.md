@@ -2,7 +2,7 @@
 
 - **Status:** Proposed
 - **Milestone:** M5 — Reconciliation
-- **Owner:** Unassigned
+- **Primary Owner:** Gandung Bisma Alvareza
 - **Related requirements:** SPEC §§7.5, 10–11, 15.2–15.3
 - **Blocked by:** TICKET-004, TICKET-019, TICKET-020, TICKET-021
 

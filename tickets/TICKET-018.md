@@ -2,7 +2,7 @@
 
 - **Status:** Proposed
 - **Milestone:** M4 — Actuation
-- **Owner:** Unassigned
+- **Primary Owner:** Akbar Bintang Kusuma
 - **Related requirements:** SPEC §§6.3, 12, 14.3
 - **Ready to implement after:** TICKET-010, TICKET-014, and approval of the shared irrigation-event contract
 - **End-to-end recommendation integration:** TICKET-017 is required for recommendation-to-actuation integration testing, but does not block starting TICKET-018 implementation.

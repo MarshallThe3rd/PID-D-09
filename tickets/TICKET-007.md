@@ -2,7 +2,7 @@
 
 - **Status:** Proposed
 - **Milestone:** M1 — Foundation
-- **Owner:** Unassigned
+- **Primary Owner:** Akbar Bintang Kusuma
 - **Related requirements:** SPEC §§3, 16, 17.1
 - **Blocked by:** TICKET-002, TICKET-005
 

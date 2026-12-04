@@ -2,7 +2,7 @@
 
 - **Status:** Proposed
 - **Milestone:** M3 — Streaming core
-- **Owner:** Unassigned
+- **Primary Owner:** Purnama Ramadhansyah
 - **Related requirements:** SPEC §§3.1, 7.3–7.5, 16.1
 - **Blocked by:** TICKET-004, TICKET-008, TICKET-011, TICKET-012
 

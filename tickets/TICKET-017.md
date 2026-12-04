@@ -2,7 +2,7 @@
 
 - **Status:** Proposed
 - **Milestone:** M4 — Irrigation logic
-- **Owner:** Unassigned
+- **Primary Owner:** Purnama Ramadhansyah
 - **Related requirements:** SPEC §§4.3, 10.4–12
 - **Blocked by:** TICKET-004, TICKET-009, TICKET-014, TICKET-016
 

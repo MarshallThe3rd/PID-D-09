@@ -2,7 +2,7 @@
 
 - **Status:** Proposed
 - **Milestone:** M6 — Delivery
-- **Owner:** Unassigned
+- **Primary Owner:** Gandung Bisma Alvareza
 - **Related requirements:** SPEC §§16–18
 - **Blocked by:** TICKET-006, TICKET-024
 
