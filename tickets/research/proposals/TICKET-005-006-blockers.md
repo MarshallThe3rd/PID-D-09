@@ -5,23 +5,18 @@
 
 ## TICKET-005 — Official lecturer rubric audit
 
-**Status: BLOCKED ON SOURCE ACCESS.** The coordinator confirms that the
-official lecturer rubric exists as `RUBRIK.md` in the course materials. The
-current workspace does not contain `RUBRIK.md` or `TOPIK-3.md`; the available
-project `README.md` alone is not enough to verify the rubric. The coordinator
-identified the local Downloads folder as the location of `OUTPUT.md`; this
-Linux environment has `HOME=/root` but no accessible `/root/Downloads`
-directory, so that source could not be read here. Consequently, no rubric
-content has been inferred or audited.
+**Status: REVIEW DRAFT; independent review pending.** The project owner
+provided `RUBRIK.md` and `TOPIK-3.md`. A requirement-to-SPEC mapping and
+discrepancy list is recorded in [`docs/assignment-compliance.md`](../../../docs/assignment-compliance.md).
+The matrix identifies missing W1/W3/W5 checklist inputs, realistic simulator
+patterns and soil-depth mapping that are not explicit in the current SPEC, and
+rubric evidence that remains untested.
 
-**Needed to unblock:** make the authoritative `RUBRIK.md` and `TOPIK-3.md`
-available at known paths (and attach `OUTPUT.md` or mount its Downloads
-directory). Then map every rubric requirement to SPEC sections,
-identify gaps/conflicts, and obtain team approval for any proposed scope
-change.
-
-**Until unblocked:** do not infer missing grading requirements, claim rubric
-compliance, amend SPEC, or treat rubric-dependent acceptance as complete.
+**Remaining work:** a second team member must compare the matrix against the
+source files, and the project owner/team must approve any proposed SPEC or
+ticket changes. The supplied files do not include the W1/W3/W5 milestone
+checklist referenced by the rubric. No new grading requirement is silently
+added to SPEC or treated as implemented.
 
 ## TICKET-006 — Student identifiers and member confirmation outstanding
 
@@ -44,9 +39,8 @@ and assignments.
 
 ## Scope and references
 
-This note records the current source-access and roster inputs for TICKET-005
-and TICKET-006. It does not change `tickets/README.md` owner or dependency
-content.
+This note records current review and roster inputs for TICKET-005 and
+TICKET-006. It does not change `tickets/README.md` owner or dependency content.
 TICKET-004 remains outside scope; its existing proposal in PR #4 is neither
 duplicated nor modified.
 

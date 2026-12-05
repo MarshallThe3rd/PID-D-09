@@ -1,7 +1,7 @@
 # Implementation ticket index
 
 **Baseline:** the approved [SPEC.md](../SPEC.md)
-**Status:** planning only; implementation is not authorized
+**Status:** Phase 4 continuation work is authorized by the project owner. Open decision statuses and PR merge controls remain unchanged.
 **Assignments:** team-approved primary owners are listed in the ticket index and grouped below.
 
 ## Decision register updates
@@ -117,6 +117,16 @@ TICKET-001–006, 024, and 025 require team-wide review or coordination. Use fea
 - **Rubric source access:** the coordinator confirms `RUBRIK.md` exists in the course materials, but `RUBRIK.md` and `TOPIK-3.md` are not present in the current workspace; TICKET-005 remains a release-scope gate until audited.
 - **Resource limits:** the full local stack may exceed lecturer-machine resources. Validate the composed system and backfill on a representative machine before final delivery.
 
-## Approval gate
+## Continuation and decision gate
 
-Ticket creation does not authorize implementation. Start no implementation ticket until the user explicitly approves Phase 4 and its selected ticket(s). Resolve or explicitly document any still-open SPEC decisions before implementing dependent tickets.
+The project owner has authorized continuation of Phase 4 work sequentially,
+including review and correction of the existing partial workstreams. Ticket
+dependencies guide safe sequencing and integration; they do not prevent
+independent foundation work from proceeding. A partial foundation must not be
+reported as a completed ticket or integrated behavior.
+
+This authorization does not change any **OPEN** decision, approve a proposal,
+or authorize silent changes to the SPEC, ticket scope, or ownership. Surface
+contradictions and preserve them as blockers until an authorized project
+decision resolves them. PRs still require review; this authorization is not
+permission to merge them automatically.
