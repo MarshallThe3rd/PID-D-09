@@ -1,6 +1,6 @@
 # TICKET-004 — Define event-time ordering and finalization
 
-- **Status:** Proposed; decision work only
+- **Status:** Decision recorded for implementation under project-owner authorization (2026-12-05)
 - **Milestone:** M0 — Decisions
 - **Primary Owner:** Purnama Ramadhansyah
 - **Related requirements:** SPEC §§7.5, 8–12, 14; Open Decision 4
@@ -8,7 +8,7 @@
 
 ## Objective
 
-Approve deterministic event-time ordering, watermark finalization, and replay/reconciliation rules for interacting telemetry and state changes.
+Specify deterministic event-time ordering, watermark finalization, and replay/reconciliation rules for interacting telemetry and state changes.
 
 ## Scope and boundaries
 
@@ -40,6 +40,6 @@ Approve deterministic event-time ordering, watermark finalization, and replay/re
 
 ## Definition of Done
 
-- Team approves and records the policy.
+- Project owner authorized the policy for implementation on 2026-12-05; trace replay and integration tests verify its behavior.
 - Dependent streaming, water-balance, and reconciliation tickets can reference it.
 - No pipeline implementation is included.

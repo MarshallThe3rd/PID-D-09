@@ -5,8 +5,8 @@
 | Course | Pengolahan dan Integrasi Data (PID) |
 | Topic | Topic 3B — Open-Field Irrigation |
 | Project repository | `PID-D-09-TugasAkhir/PID-D-09` |
-| Status | Draft for team review; derived from approved GRILL decisions |
-| Implementation authorization | Not granted by this document |
+| Status | Implementation baseline; project-owner authorization recorded 2026-12-05 |
+| Implementation authorization | Granted by the project owner in this session |
 
 ## 1. Decision and requirement status
 
@@ -14,10 +14,14 @@ This specification distinguishes:
 
 - **Confirmed requirement:** explicitly approved during GRILL.
 - **Configurable simulation assumption:** an approved default for the reproducible demonstration; not a universal agricultural or physical measurement.
-- **Open decision:** not approved; do not silently implement a guessed answer.
+- **Resolved implementation decision:** selected under project-owner authorization and recorded with its rationale in §18 and `docs/adr/`.
+- **Unresolved external input:** information not available to the project, such as the W1/W3/W5 item checklist or student identifiers; do not invent it.
 - **Risk:** a concern requiring validation during detailed design and implementation.
 
-The six questions in [Open Decisions](#18-open-decisions) remain unresolved. They must be resolved or deliberately retained as explicit implementation constraints before the affected tickets are approved.
+Technical implementation choices from the original §18 list are resolved for
+this implementation. External rubric and roster inputs that were not supplied
+remain explicit unknowns. Assumptions are versioned where they affect derived
+results and do not claim to represent additional lecturer requirements.
 
 ## 2. Project overview
 
@@ -120,7 +124,26 @@ There are 12 soil sensors and 6 valves. The two weather stations are shared reso
 
 The simulator must maintain this fixed mapping. Every zone uses its assigned station for environmental inputs, ET calculations, rainfall decisions, and weather-uncertainty suppression. The blocks are assumed to form two nearby groups of three solely for this simulation.
 
-All six blocks use the maize crop and shared default crop parameters. Device ID naming and the exact message representation of a shared weather station's multiple zone assignments remain open.
+The 12 soil sensors are assigned across the three Topic 3B depths with four
+sensors per depth. Each zone has two sensors at different depths:
+
+| Zone | Sensor A depth | Sensor B depth |
+|---|---:|---:|
+| 1 | 10 cm | 30 cm |
+| 2 | 10 cm | 60 cm |
+| 3 | 10 cm | 30 cm |
+| 4 | 10 cm | 60 cm |
+| 5 | 30 cm | 60 cm |
+| 6 | 30 cm | 60 cm |
+
+This balanced mapping is a simulation assumption chosen to cover all three
+required depths with exactly 12 devices. The zone KPI continues to use the
+SPEC-defined arithmetic mean of the two sensor readings; it does not claim
+that measurements at different depths are interchangeable in field agronomy.
+
+All six blocks use the maize crop and shared default crop parameters. Device
+IDs and shared-weather zone assignments are defined in
+[`docs/message-schema.md`](docs/message-schema.md).
 
 ### 4.2 Simulated site and crop
 
@@ -163,11 +186,20 @@ Every logical telemetry message includes the required metadata:
 - Device-specific `data`
 - Separate ingestion timestamp and interval duration metadata
 
-Exact JSON key layout, envelope shape, device ID format, and the representation of shared weather-station zone assignments are open decisions.
+The canonical envelope, IDs, shared-weather mapping, representation indicators,
+and deterministic identity contract are defined in
+[`docs/message-schema.md`](docs/message-schema.md) and resolved in §18.
 
 The canonical simulator event timestamp and ingestion timestamp are timezone-aware ISO 8601 UTC strings with a `Z` suffix. The original timestamp representation is retained if a dirty-format variant is injected. Normalize supported representations to UTC internally before validation-dependent calculations, deduplication, freshness checks, windowing, and persistence. Convert to `Asia/Jakarta` for local calendar boundaries, reporting, and crop-date calculations.
 
-`message_id` is the canonical idempotency key across MQTT/Kafka processing, MongoDB, Spark, ETL, and warehouse loads. It is generated deterministically for the same logical record when seed, configuration, simulated timeline, and device identity are unchanged. Retries preserve the ID; distinct logical records receive distinct IDs. Missing or malformed IDs are quarantined. The precise ID algorithm and identity inputs are open.
+`message_id` is the canonical idempotency key across MQTT/Kafka processing,
+MongoDB, Spark, ETL, and warehouse loads. It is a UUIDv5 over the documented
+identity version, generation profile, seed, device ID, canonical event
+timestamp, and interval duration. Retries preserve the ID; distinct logical
+records receive distinct IDs. Missing or malformed IDs are quarantined.
+Ingestion and processing timestamps are operational metadata and are excluded
+from the identity. The exact serialization is specified in
+[`docs/message-schema.md`](docs/message-schema.md).
 
 ### 5.2 Nominal sampling and interval convention
 
@@ -222,6 +254,23 @@ The simulator must support reproducible accelerated bulk generation for that per
 - Given the same seed, configuration version, planting date, and event-time period, regenerate the same logical telemetry records, message IDs, and dirty-data selections.
 - Do not use wall-clock time, runtime randomness, nondeterministic iteration order, or a run ID as input to deterministic logical identity.
 - The default simulated operator uses seed `42`; its decision is keyed by recommendation identity.
+- The default generation profile uses deterministic diurnal temperature, humidity,
+  wind, and solar cycles. Soil VWC evolves from its prior state through ETc,
+  valid effective rainfall, and actual delivered irrigation; it is not sampled
+  independently each second. Profile constants and all random variation are
+  versioned and recorded with the run.
+- A default rain event is generated on each simulated day at a stable,
+  seed-derived local time, with a bounded duration and intensity. This is a
+  synthetic coverage assumption, not a local weather claim. Simulator-driven
+  valve state remains closed unless a deterministic operator/actuation event
+  authorizes opening it; rain and irrigation response can be tested using
+  explicitly scripted event inputs.
+- For the default demonstration profile, daily air temperature follows a
+  smooth cycle with a 22 °C nighttime baseline and 31 °C daytime peak,
+  relative humidity varies inversely within 55–95%, wind varies smoothly
+  within 0.3–4.0 m/s, and solar irradiance follows a daylight bell curve
+  peaking at 850 W/m². These are configurable synthetic values, not farm
+  observations.
 
 ### 6.3 Flow simulation defaults
 
@@ -301,7 +350,11 @@ The category default remains 1.0%; its exact injection distribution among suppor
 - Route records beyond the watermark to `LATE_DATA_QUARANTINE`, preserving raw data, event and ingestion timestamps, and reasons. Exclude them from already-finalized real-time windows.
 - A reconciliation process may validate/deduplicate quarantined records and issue versioned daily/warehouse corrections. Never silently overwrite finalized results.
 - Apply the same rules to live processing and backfill; account separately for accepted-late, quarantined, reconciled, and rejected records.
-- Exact watermark finalization/tie-breaking behavior remains an open decision.
+- Exact watermark finalization and tie-breaking are specified in
+  TICKET-004 and the event-time ADR. Watermark is maximum
+  observed event time minus 120 seconds; the equality boundary is accepted
+  only while the affected output remains open. Finalized outputs can change
+  only through versioned reconciliation.
 
 ## 8. Event time, freshness, and local calendar
 
@@ -364,19 +417,42 @@ Values equal to a normal boundary do not alert. Alert state is independent for e
 
 ### 10.1 Inputs and site assumptions
 
-For each weather station and local day, derive:
+For each station and `Asia/Jakarta` period, derive temperature, relative
+humidity, 2 m wind, and solar-energy aggregates from valid, deduplicated
+interval records. Integrate `solar_wm2` as
+`solar_wm2 * interval_duration_seconds / 1,000,000` MJ/m². Convert wind
+measured above 2 m with the FAO logarithmic wind profile:
+`u2 = uz * 4.87 / ln(67.8*z - 5.42)`. The default sensor height is 2 m, so
+the default conversion is identity.
 
-- Daily maximum, minimum, and mean air temperature.
-- Daily mean relative humidity.
-- Daily mean 2 m wind speed (u₂).
-- Daily solar radiation/solar-energy total from interval telemetry.
-- Daily rainfall total from valid, deduplicated interval increments.
+Daily final ET₀ additionally derives `Tmax`, `Tmin`, `RHmax`, and `RHmin` from
+the valid local-day observations. Hourly ET₀ uses the period's mean values.
+Coverage is calculated independently for every raw interval variable used by
+each method.
 
-The site latitude/elevation and configured station-to-zone mapping are in §4. Do not fill missing weather with zero. Preserve expected, valid, missing, invalid intervals and variable-level coverage.
+Use the FAO-56 saturation-vapour-pressure, slope, atmospheric-pressure,
+psychrometric-constant, extraterrestrial-radiation, clear-sky-radiation, and
+net-radiation equations. Their constants, equation numbers, source citations,
+and worked vectors are specified in [`docs/et0-method.md`](docs/et0-method.md).
+The approved site latitude/elevation and station-zone mapping are in §4. Do
+not fill missing weather with zero. Preserve expected, valid, missing, invalid
+intervals and per-input coverage.
 
 ### 10.2 Provisional hourly ET₀
 
-- Compute FAO-56 Penman–Monteith hourly ET₀ for each completed `Asia/Jakarta` local hour.
+- Compute FAO-56 Penman–Monteith hourly ET₀ (FAO-56 Eq. 53) for each completed
+  `Asia/Jakarta` local hour. Use mean hourly temperature, RH, and 2 m wind;
+  actual vapour pressure is `ea = e°(Tmean) * RHmean / 100`.
+- Compute hourly net radiation as net shortwave minus net longwave radiation.
+  Use the hourly extraterrestrial-radiation period, the FAO cloudiness
+  correction, daylight soil heat flux `G = 0.1 Rn`, and nighttime
+  `G = 0.5 Rn`. For nighttime cloudiness, reuse the observed `Rs/Rso` from
+  2–3 hours before sunset; if no such valid observation exists, mark the
+  hour `INVALID_REQUIRED_INPUTS` rather than guessing.
+- Use the hourly aerodynamic coefficient `37 / (Tmean + 273)` in Eq. 53.
+  Keep the signed intermediate result for audit; expose `max(0, calculated)`
+  as irrigation-demand ET₀ so nighttime condensation cannot create negative
+  crop demand.
 - Expected one-second intervals/hour: 3,600; minimum valid intervals at the 90% default: 3,240.
 - Require at least 90% coverage independently for each required input at each station/hour.
 - If coverage or required inputs fail, mark the hour `INCOMPLETE_COVERAGE` or `INVALID_REQUIRED_INPUTS`; exclude its ET₀ from `provisional_et0_to_date`.
@@ -385,12 +461,23 @@ The site latitude/elevation and configured station-to-zone mapping are in §4. D
 
 ### 10.3 Official daily final ET₀
 
-- Independently calculate `final_daily_et0` with the selected FAO-56 daily method using full local-day aggregates; do not copy the provisional accumulation.
+- Independently calculate `final_daily_et0` with FAO-56 daily Penman–Monteith
+  (Eq. 6) using full local-day aggregates; do not copy the provisional
+  accumulation. Compute `Tmean = (Tmax + Tmin)/2`,
+  `es = (e°(Tmax) + e°(Tmin))/2`, and
+  `ea = (e°(Tmin)*RHmax + e°(Tmax)*RHmin)/200`. Calculate daily net radiation
+  from integrated solar energy and the FAO-56 daily radiation procedure; use
+  `G = 0`.
+- Use `900 / (Tmean + 273)` in the daily aerodynamic term. Keep the signed
+  intermediate result for audit and expose no negative irrigation-demand ET₀.
 - Expected one-second intervals/local day: 86,400; minimum at the 90% default: 77,760, independently for each station and required input.
 - Publish an official daily result only if overall and required-variable coverage rules pass.
 - Otherwise mark the station/day `INCOMPLETE_COVERAGE` or `INVALID_REQUIRED_INPUTS` and do not publish a finalized ET₀ value.
 - Late-data reconciliation may publish a versioned correction with coverage, inputs, reason, execution time, and configuration version. Preserve previous results.
-- Exact formula details and meteorological transformations are unresolved pending source verification (§18).
+- Numerical reproduction tolerances are 0.01 mm/hour and 0.05 mm/day against
+  the published FAO-56 worked results; calculation tests also compare
+  full-precision local vectors at 1e-6 absolute tolerance. These tolerances
+  account for published intermediate rounding, not field-model accuracy.
 
 ### 10.4 Crop ET
 
@@ -615,6 +702,15 @@ The complete stack must be local and reproducible with:
 docker compose up --build
 ```
 
+The implementation stack is pinned in
+[`docs/architecture-decisions.md`](docs/architecture-decisions.md): Eclipse
+Mosquitto 2.0.23; Apache Kafka 3.8.1 in single-node KRaft mode; Spark 3.5.3
+with its matching Structured Streaming Kafka connector; MongoDB 7.0.16;
+MySQL 8.4.4; Apache Airflow 2.10.4; and Grafana 11.4.0. The Python bridge
+uses Paho MQTT 2.1.0 and confluent-kafka 2.8.0. This is a local coursework
+profile, not a production high-availability deployment. Exact tags may only
+be updated with a compatibility test and a SPEC change.
+
 Provide Docker Compose configuration, health checks where appropriate, persistent service configuration, reproducible database initialization/provisioning, README setup instructions, and `.env.example`. Do not commit credentials, private passwords, database volumes, or virtual environments. No paid cloud services or physical hardware.
 
 Keep secrets out of source control. All simulation defaults and service settings must be configurable without silently changing the approved defaults. The selected project root is the dedicated `PID-D-09-TugasAkhir/PID-D-09` directory; other PID folders are read-only references.
@@ -705,18 +801,42 @@ The later approved report/presentation phase must include:
 
 The eventual report/presentation files are not created in this SPEC phase.
 
-## 18. Open decisions
+## 18. Resolved implementation decisions and external inputs
 
-These six items were explicitly left unresolved during GRILL. This SPEC does not decide them:
+The project owner authorized this implementation pass on 2026-12-05 to choose
+and document the technical decisions below without waiting for another member
+review. This authorization resolves implementation choices; it does not
+represent lecturer approval, team consensus, or new grading requirements.
 
-1. **Exact schemas and identity:** JSON envelope and per-device payload shape; device ID naming; weather-station `zone_id` representation for its three assigned zones; exact stable `message_id` algorithm/identity inputs; and explicit representation-indicator fields.
-2. **Concrete local stack choices:** service/library versions; custom Python bridge versus a connector; Kafka broker mode, partition count, and Kafka retention; and concrete quarantine/reconciliation implementation details. Mongo raw retention is separately confirmed as 30 days.
-3. **FAO-56 implementation verification:** authoritative formula variants and exact hourly/daily input transformations, including solar-energy integration, vapor pressure, net radiation, and required-input coverage calculations.
-4. **Event-time tie-breaking/reconciliation:** deterministic order when rain, hourly ETc, irrigation, soil correction, and configuration-version boundaries coincide; exact finalization and remaining version-reconciliation behavior. Approved DR-11 and DR-14 resolve full-history delivery-correction replay and pending-recommendation revalidation as specified in §§11.4 and 12.2; other event-time decisions remain open.
-5. **Lecturer grading materials:** the complete official assignment specification/rubric was not provided beyond the requirements in the pasted prompt; confirm whether additional mandatory grading constraints exist.
-6. **Team allocation:** names, student identifiers, and capabilities for assigning the three members' future ticket responsibilities are not available.
-
-Do not silently fill these decisions in implementation. Either resolve them with the team or preserve their open status and document an approved, scoped implementation choice before the affected work begins.
+1. **Telemetry schema and identity — resolved.** Use the canonical JSON
+   envelope, stable IDs, `zone_ids` array, representation metadata, and UUIDv5
+   identity specified in [`docs/message-schema.md`](docs/message-schema.md).
+   One shared weather event is stored once and mapped to its three zones.
+2. **Local stack — resolved.** Use the pinned services, versions, bridge,
+   Kafka KRaft mode, partition count, retention, and resource assumptions in
+   [`docs/architecture-decisions.md`](docs/architecture-decisions.md).
+3. **FAO-56 calculation contract — resolved.** Use the hourly Eq. 53 and
+   independent daily Eq. 6 input transformations and calculations in §10 and
+   [`docs/et0-method.md`](docs/et0-method.md). Published worked examples and
+   explicit numeric tolerances are included there.
+4. **Event time and reconciliation — resolved.** Use the ordering,
+   watermark boundary, finalization, and full-history correction policy in
+   TICKET-004 and [`docs/adr/0004-event-time-finalization.md`](docs/adr/0004-event-time-finalization.md),
+   including approved DR-11 and DR-14 behavior. It remains implementation
+   guidance, not evidence that a service has already passed its tests.
+5. **Lecturer materials — partial external input, not a design decision.**
+   `RUBRIK.md` and `TOPIK-3.md` were supplied and reviewed. The W1/W3/W5 item
+   checklist referenced by the rubric is not present in the supplied README or
+   files. No checklist items or score interpretations are inferred; the
+   milestone-specific scoring evidence remains unavailable.
+6. **Team allocation — partial external input, not a design decision.**
+   Names and capability areas are recorded where provided. Student identifiers
+   and individual availability/confirmation were not supplied and remain
+   unknown. Do not invent them or change existing ticket ownership.
+7. **Sensor depth and realistic simulation — resolved as assumptions.**
+   Apply the balanced sensor-depth mapping in §4.1 and the deterministic
+   day/night and soil-water dynamics in §6.2. These are explicit synthetic
+   assumptions, not official agronomic guidance or observed local weather.
 
 ## 19. Configurable simulation assumptions
 
@@ -729,6 +849,8 @@ The following are defaults for this reproducible demonstration, not universal ph
 - 5-second soil/weather/valve telemetry freshness or timeout defaults.
 - 300 mm/hour rainfall intensity limit with interval-derived normal/hard maximum (approximately 0.0833 mm per default 1-second interval).
 - 10 L/min nominal valve flow, ±10% deterministic normal variation, 100 L/min provisional hard capacity.
+- Balanced 10/30/60 cm soil-sensor depth mapping and deterministic day/night
+  weather/soil response profile in §§4.1 and 6.2.
 - 1.0% dirty-data injection defaults, 120-second allowed lateness, 90% ET₀ coverage thresholds.
 - Seven-day date range, seed 42, 15-minute ETL cadence, 10,000-record chunk size, and 30-day Mongo raw retention.
 
@@ -745,4 +867,8 @@ These parameters are configurable and effective-dated/versioned where they affec
 
 ## 21. Change control
 
-This specification is the requirements baseline for later ticket authoring only after team review and approval. Any unresolved decision must be surfaced before implementation of affected behavior. Approved changes must update this document and preserve configuration/version and historical-result traceability. Creation of this file does not authorize tickets, source-code changes, or deployment work.
+The project owner authorized implementation on 2026-12-05, including the
+resolved choices in §18. Changes to these choices must update this document
+and preserve configuration/version and historical-result traceability.
+Unavailable external inputs remain explicitly unknown; implementation must not
+fabricate them or claim related acceptance evidence.

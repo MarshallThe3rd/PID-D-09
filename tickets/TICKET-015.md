@@ -4,7 +4,7 @@
 - **Milestone:** M3 — ET calculations
 - **Primary Owner:** Purnama Ramadhansyah
 - **Related requirements:** SPEC §§4.2–4.3, 10
-- **Blocked by:** TICKET-003, TICKET-004, TICKET-009, TICKET-013
+- **Blocked by:** TICKET-009, TICKET-013
 
 ## Objective
 
@@ -12,7 +12,7 @@ Calculate qualifying hourly provisional ET₀ and independently finalized daily 
 
 ## Scope and boundaries
 
-- Implement the approved hourly and daily Penman–Monteith methods, telemetry conversions, coverage rules, and invalid-input behavior.
+- Implement the FAO-56 hourly and daily Penman–Monteith methods and conversions defined in TICKET-003 / `docs/et0-method.md`, including coverage and invalid-input behavior.
 - Store provisional and final values distinctly, including input coverage, formula/version, and event-time period.
 - Calculate ETc only where its Kc lookup is approved; do not implement soil-water state transitions.
 
@@ -40,4 +40,4 @@ Calculate qualifying hourly provisional ET₀ and independently finalized daily 
 
 - Approved FAO-56 formulas, fixtures, and tests are reviewed.
 - Both provisional and final outputs are distinguishable to downstream consumers.
-- Any newly discovered formula ambiguity is escalated rather than guessed.
+- Any newly discovered ambiguity is resolved against the cited FAO-56 method or recorded as an explicit assumption before code changes.

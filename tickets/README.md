@@ -1,19 +1,19 @@
 # Implementation ticket index
 
 **Baseline:** the approved [SPEC.md](../SPEC.md)
-**Status:** planning only; implementation is not authorized
+**Status:** Sequential implementation is authorized by the project owner. Decisions recorded in SPEC §18 may be implemented; PR merge controls remain unchanged.
 **Assignments:** team-approved primary owners are listed in the ticket index and grouped below.
 
 ## Decision register updates
 
-This register records the decisions updated by this synchronization; all other decision statuses remain unchanged.
+The project owner authorized this implementation pass on 2026-12-05 to resolve technical decisions without waiting for another member review. This is not a claim of lecturer or team approval.
 
 | Decision | Topic | Status | Rationale |
 |---|---|---|---|
 | DR-11 | Full-history correction replay | **APPROVED** | User approved deterministic replay from the configured initial simulation state through the current endpoint, with recomputed water balance, soil-corrected deficit, and trigger state, immutable operational history, no retroactive operational events, and atomic bundle publication. |
 | DR-14 | Pending recommendation revalidation | **APPROVED** | User approved revalidation against the committed reconciliation bundle; cancel ineligible or dose-invalid pending recommendations as `SUPERSEDED_BY_RECONCILIATION`, otherwise retain the recommendation ID and original 60-second deadline and record revalidation. |
-| DR-15 | Spark–Kafka stack and compatibility | **OPEN** | Verification and user approval remain outstanding. |
-| DR-16 | FAO-56 inputs, formulas, vectors, and tolerances | **OPEN** | Verification and user approval remain outstanding. |
+| DR-15 | Spark–Kafka stack and compatibility | **APPROVED FOR IMPLEMENTATION** | Use the pinned local stack and compatibility policy in `docs/architecture-decisions.md`; validate actual interoperability with Compose tests. |
+| DR-16 | FAO-56 inputs, formulas, vectors, and tolerances | **APPROVED FOR IMPLEMENTATION** | Use FAO-56 hourly Eq. 53 and daily Eq. 6 with the transformations/vectors in `docs/et0-method.md`; tests remain required. |
 
 ## Ticket index and dependencies
 
@@ -45,7 +45,12 @@ This register records the decisions updated by this synchronization; all other d
 | TICKET-024 | M6 — Integration | Verify end-to-end acceptance and reproducibility | 007–023, 005 | Akbar Bintang Kusuma |
 | TICKET-025 | M6 — Delivery | Complete project documentation and final evidence | 006, 024 | Gandung Bisma Alvareza |
 
-`TICKET-006` is blocked until team information is supplied, but it is not on the technical critical path. TICKET-001–006 cover the six original SPEC open decisions; implementation tickets that depend on them must not bypass those decisions.
+TICKET-001–004 now have project-owner-authorized implementation decisions
+recorded in SPEC §18. TICKET-005 has been self-reviewed against the supplied
+rubric and Topic 3 files; the rubric's W1/W3/W5 item list remains unavailable.
+The three TICKET-006 names and capability areas were supplied, but student
+identifiers and explicit availability/confirmation remain unknown and are not
+invented. TICKET-006 remains outside the technical critical path.
 
 ## SPEC traceability
 
@@ -72,7 +77,7 @@ This register records the decisions updated by this synchronization; all other d
 
 ## Milestones and implementation order
 
-1. **M0 — Decisions and team setup:** resolve the SPEC's telemetry/identity, stack, FAO-56, and event-time open decisions; verify the lecturer's rubric. Collect team information when available.
+1. **M0 — Decisions and team setup:** implement the telemetry/identity, stack, FAO-56, and event-time decisions recorded in SPEC §18; self-review the supplied lecturer rubric and Topic 3 files. Do not invent the unavailable W1/W3/W5 item list or missing student identifiers/confirmations.
 2. **M1 — Foundation:** provision the local services, persistent storage, database initialization, and versioned master configuration.
 3. **M2 — Simulator and ingress:** produce deterministic device telemetry and DQ variants, then demonstrate MQTT QoS 1 → bridge → Kafka.
 4. **M3 — Streaming and ET:** establish event-time correctness, raw persistence, window KPIs, alerts, and independently validated provisional/final ET₀ calculations.
@@ -89,13 +94,13 @@ This register records the decisions updated by this synchronization; all other d
 
 In parallel after their prerequisites:
 
-- TICKET-003 must finish before ET₀ implementation; it is a correctness gate, not optional research. Approved numeric reference vectors and tolerances are required before TICKET-015 is independently testable.
+- TICKET-003 records the FAO-56 method and vectors. TICKET-015 remains a correctness gate until formula code and vectors pass tests.
 - TICKET-014 can proceed after TICKET-004, the streaming core, and database setup.
 - TICKET-019 can proceed after the simulator/master-data work and feeds TICKET-021.
 - TICKET-020 can proceed in parallel with the stream and water-model work after its dependencies.
 - TICKET-016 and TICKET-018 both require the approved irrigation-event contract before either implementation begins; neither implementation blocks the other. TICKET-018 produces measured events and TICKET-016 consumes them. TICKET-017 gates only TICKET-018's end-to-end recommendation integration.
 - TICKET-023 waits for TICKET-022 so reconciled and superseded results are available to its historical panels.
-- TICKET-006 can proceed when the roster is known without blocking technical work.
+- TICKET-006 can collect the remaining identifiers and confirmations without blocking technical work; preserve approved ticket ownership.
 
 ## Primary owner assignment summary
 
@@ -109,14 +114,22 @@ TICKET-001–006, 024, and 025 require team-wide review or coordination. Use fea
 
 ## Cross-cutting risks and blockers
 
-- **FAO-56 correctness:** TICKET-003 must establish authoritative hourly/daily formulas and test vectors before TICKET-015. Missing formula inputs or unsupported conversions block ETc and downstream irrigation work.
+- **FAO-56 correctness:** TICKET-003 records authoritative hourly/daily equations and test vectors; TICKET-015 must implement them before ETc and downstream irrigation work pass acceptance.
 - **Event-time semantics:** TICKET-004 must settle ordering, finalization, and correction behavior before stateful Spark windows, freshness, rain holdoff, water-balance replay, or late-data reconciliation are considered complete.
 - **Water-balance reconciliation:** daily final ET₀ replaces provisional accumulation through a versioned recomputation. Model state, sensor correction, actual delivery, and configuration versions must not be silently mixed.
 - **Seven-day backfill:** the default dataset contains about 12.1M logical messages. Bulk import, indexed pagination, 10,000-record Pandas chunks, resumable checkpoints, and idempotent upserts must be tested without loading the complete dataset into memory.
 - **Mongo event-time retention:** the 30-day horizon uses an explicit simulated event-time cutoff. Historical backfill/replay behavior and the physical cleanup mechanism must be tested; native MongoDB TTL is not presumed to implement simulated event time.
-- **Open lecturer rubric:** additional mandatory grading constraints may affect scope; TICKET-005 is a release-scope gate.
+- **Rubric source access:** supplied `RUBRIK.md` and `TOPIK-3.md` have been self-reviewed; the W1/W3/W5 checklist remains unavailable and progress scoring cannot be verified.
 - **Resource limits:** the full local stack may exceed lecturer-machine resources. Validate the composed system and backfill on a representative machine before final delivery.
 
-## Approval gate
+## Continuation and decision gate
 
-Ticket creation does not authorize implementation. Start no implementation ticket until the user explicitly approves Phase 4 and its selected ticket(s). Resolve or explicitly document any still-open SPEC decisions before implementing dependent tickets.
+The project owner authorized sequential implementation and project-owner
+resolution of technical decisions on 2026-12-05. Ticket dependencies guide
+safe sequencing and integration; a partial foundation must not be reported as
+a completed ticket or integrated behavior. The owner authorization does not
+permit inventing lecturer rubric rows, student IDs, member confirmations, or
+lecturer approval. Preserve those external information gaps explicitly. Do
+not modify ticket ownership.
+decision resolves them. PRs still require review; this authorization is not
+permission to merge them automatically.

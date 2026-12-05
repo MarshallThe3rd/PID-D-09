@@ -1,10 +1,10 @@
 # TICKET-006 — Record team capabilities and allocate owners
 
-- **Status:** Blocked; team information not supplied
+- **Status:** Partially unblocked; student identifiers and explicit member confirmations remain outstanding
 - **Milestone:** M0 — Team setup
 - **Primary Owner:** Akbar Bintang Kusuma
 - **Related requirements:** SPEC §§17.7, 18, 20
-- **Blocked by:** Names, student identifiers, and capabilities of all three members
+- **Blocked by:** Student identifiers and explicit availability/confirmation from all three members
 
 ## Objective
 

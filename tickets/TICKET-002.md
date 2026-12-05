@@ -1,6 +1,6 @@
 # TICKET-002 — Select compatible local stack and bridge
 
-- **Status:** Proposed; decision work only
+- **Status:** Decision recorded for implementation under project-owner authorization (2026-12-05)
 - **Milestone:** M0 — Decisions
 - **Primary Owner:** Akbar Bintang Kusuma
 - **Related requirements:** SPEC §§3, 16; Open Decision 2
@@ -8,12 +8,12 @@
 
 ## Objective
 
-Choose mutually compatible local service/library versions and the MQTT-to-Kafka bridge approach, including Kafka mode, partitions, and retention.
+Record mutually compatible local service/library versions and the MQTT-to-Kafka bridge approach, including Kafka mode, partitions, and retention.
 
 ## Scope and boundaries
 
-- Compare local Docker image/runtime requirements for MQTT broker, Kafka, Spark, MongoDB, MySQL, Airflow, and Grafana.
-- Select custom Python bridge or connector and define the minimal broker/partition/retention settings for the 20-message/second demonstration.
+- Use the pinned image/runtime versions and compatibility matrix in `docs/architecture-decisions.md`.
+- Use the custom Python bridge, single-node KRaft broker, three partitions, and seven-day retention for the 20-message/second demonstration.
 - Record compatibility and resource assumptions. Do not install services or create Compose files.
 
 ## Expected files
@@ -27,7 +27,7 @@ Choose mutually compatible local service/library versions and the MQTT-to-Kafka 
 - The bridge option supports QoS 1 input, device-keyed Kafka output, error reporting, and idempotent message identity.
 - Kafka partitioning/retention and local resource requirements are explicit.
 - No paid service or physical hardware is required.
-- Decisions are approved before dependent infrastructure tickets start.
+- Project owner authorized the implementation choice on 2026-12-05; service startup and interoperability still require integration verification.
 
 ## Testing / validation
 
@@ -36,6 +36,6 @@ Choose mutually compatible local service/library versions and the MQTT-to-Kafka 
 
 ## Definition of Done
 
-- Team approves a documented version/bridge/broker matrix.
+- A documented version/bridge/broker matrix is committed and Compose verifies the selected service versions.
 - Known compatibility and resource risks are recorded.
 - No infrastructure is implemented.
