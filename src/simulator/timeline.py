@@ -65,9 +65,7 @@ def _count_time_slots(
         + duration.microseconds
     )
     cadence_microseconds = cadence_seconds * 1_000_000
-    return (
-        duration_microseconds + cadence_microseconds - 1
-    ) // cadence_microseconds
+    return duration_microseconds // cadence_microseconds
 
 
 def iter_device_event_times(
@@ -76,17 +74,17 @@ def iter_device_event_times(
     end: datetime,
     cadence_seconds: int = 1,
 ) -> Iterator[tuple[str, datetime]]:
-    """Yield deterministic device/time slots in the half-open UTC range.
+    """Yield interval-end timestamps aligned to cadence within the UTC bounds.
 
-    This schedules event timestamps only; it does not define the measurement
-    interval represented by a timestamp or a telemetry message schema.
+    The covered interval is [start, end); emitted timestamps are its
+    cadence-aligned interval ends in (start, end].
     """
     devices, start_utc, end_utc, cadence = _prepare_grid(
         device_ids, start, end, cadence_seconds
     )
-    event_time = start_utc
     step = timedelta(seconds=cadence)
-    while event_time < end_utc:
+    event_time = start_utc + step
+    while event_time <= end_utc:
         for device_id in devices:
             yield device_id, event_time
         event_time += step

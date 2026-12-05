@@ -30,19 +30,22 @@ def _parse_datetime(value: str) -> datetime:
 
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Count simulator event-time slots; does not generate telemetry."
+        description=(
+            "Count simulator intervals; timestamps mark interval ends and no "
+            "telemetry is generated."
+        )
     )
     parser.add_argument(
         "--start",
         type=_parse_datetime,
         default=DEFAULT_START,
-        help="inclusive ISO 8601 datetime with UTC offset (default: SPEC start)",
+        help="inclusive coverage start with UTC offset (default: SPEC start)",
     )
     parser.add_argument(
         "--end",
         type=_parse_datetime,
         default=DEFAULT_END,
-        help="exclusive ISO 8601 datetime with UTC offset (default: SPEC end)",
+        help="exclusive coverage end with UTC offset (default: SPEC end)",
     )
     parser.add_argument(
         "--cadence",
@@ -73,10 +76,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.error(str(error))
 
     print("Timeline/count only; no telemetry records are generated.")
-    print(f"Start (inclusive): {args.start.isoformat()}")
+    print(f"Coverage start (inclusive): {args.start.isoformat()}")
     print(f"Start UTC: {args.start.astimezone(timezone.utc).isoformat()}")
-    print(f"End (exclusive): {args.end.isoformat()}")
+    print(f"Coverage end (exclusive): {args.end.isoformat()}")
     print(f"End UTC: {args.end.astimezone(timezone.utc).isoformat()}")
+    print(
+        "Event timestamps mark interval ends and are cadence-aligned in "
+        "(coverage start, coverage end]."
+    )
     print(f"Cadence seconds: {args.cadence}")
     print(f"Seed: {args.seed}")
     print(f"Device count from default SPEC topology: {DEFAULT_DEVICE_COUNT}")

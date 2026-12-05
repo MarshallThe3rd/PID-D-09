@@ -20,7 +20,7 @@ from src.simulator.timeline import (
 
 
 class EventTimeGridTests(unittest.TestCase):
-    def test_slots_are_half_open_utc_and_ordered_independently_of_input_order(self):
+    def test_interval_end_timestamps_are_cadence_aligned_and_device_ordered(self):
         start = datetime(2026, 11, 27, tzinfo=timezone.utc)
         end = start + timedelta(seconds=2)
 
@@ -29,10 +29,10 @@ class EventTimeGridTests(unittest.TestCase):
         self.assertEqual(
             slots,
             [
-                ("device-a", start),
-                ("device-b", start),
                 ("device-a", start + timedelta(seconds=1)),
                 ("device-b", start + timedelta(seconds=1)),
+                ("device-a", end),
+                ("device-b", end),
             ],
         )
 
@@ -63,8 +63,14 @@ class EventTimeGridTests(unittest.TestCase):
 
         slots = list(iter_device_event_times(("device-a",), start, end))
 
-        self.assertEqual(slots[0][1], datetime(2026, 11, 26, 17, tzinfo=timezone.utc))
-        self.assertEqual(slots[-1][1], datetime(2026, 11, 26, 17, 0, 1, tzinfo=timezone.utc))
+        self.assertEqual(
+            slots[0][1],
+            datetime(2026, 11, 26, 17, 0, 1, tzinfo=timezone.utc),
+        )
+        self.assertEqual(
+            slots[-1][1],
+            datetime(2026, 11, 26, 17, 0, 2, tzinfo=timezone.utc),
+        )
 
     def test_slot_count_matches_grid_for_non_aligned_end(self):
         start = datetime(2026, 11, 27, tzinfo=timezone.utc)
@@ -73,7 +79,11 @@ class EventTimeGridTests(unittest.TestCase):
         slots = list(iter_device_event_times(("device-a",), start, end))
 
         self.assertEqual(count_event_slots(("device-a",), start, end), len(slots))
-        self.assertEqual(len(slots), 3)
+        self.assertEqual(
+            [event_time for _, event_time in slots],
+            [start + timedelta(seconds=1), start + timedelta(seconds=2)],
+        )
+        self.assertEqual(len(slots), 2)
 
     def test_default_period_count_does_not_materialize_records(self):
         self.assertEqual(
@@ -117,12 +127,19 @@ class EventTimeGridTests(unittest.TestCase):
         for last in slots:
             pass
 
-        self.assertEqual(first[1], datetime(2026, 11, 26, 17, tzinfo=timezone.utc))
         self.assertEqual(
-            last[1],
-            datetime(2026, 12, 3, 16, 59, 59, tzinfo=timezone.utc),
+            first[1].astimezone(DEFAULT_START.tzinfo),
+            datetime.fromisoformat("2026-11-27T00:00:01+07:00"),
         )
-        self.assertLess(last[1], DEFAULT_END.astimezone(timezone.utc))
+        self.assertEqual(
+            last[1].astimezone(DEFAULT_START.tzinfo),
+            datetime.fromisoformat("2026-12-04T00:00:00+07:00"),
+        )
+        self.assertEqual(
+            count_event_slots(("fixture-device",), DEFAULT_START, DEFAULT_END),
+            604_800,
+        )
+        self.assertEqual(count_default_event_slots(), 12_096_000)
 
     def test_local_day_range_has_exactly_one_day_of_slots(self):
         day_start = datetime.fromisoformat("2026-11-27T00:00:00+07:00")
@@ -130,10 +147,13 @@ class EventTimeGridTests(unittest.TestCase):
         slots = list(iter_device_event_times(("fixture-device",), day_start, next_day))
 
         self.assertEqual(len(slots), 86_400)
-        self.assertEqual(slots[0][1].astimezone(day_start.tzinfo), day_start)
         self.assertEqual(
-            slots[-1][1].astimezone(day_start.tzinfo).isoformat(),
-            "2026-11-27T23:59:59+07:00",
+            slots[0][1].astimezone(day_start.tzinfo),
+            datetime.fromisoformat("2026-11-27T00:00:01+07:00"),
+        )
+        self.assertEqual(
+            slots[-1][1].astimezone(day_start.tzinfo),
+            datetime.fromisoformat("2026-11-28T00:00:00+07:00"),
         )
 
     def test_rejects_naive_bounds_and_duplicate_device_keys(self):

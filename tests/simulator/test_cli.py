@@ -47,7 +47,8 @@ class TimelineCliTests(unittest.TestCase):
         self.assertEqual(status, 0)
         self.assertIn("Cadence seconds: 2", output.getvalue())
         self.assertIn("Seed: 7", output.getvalue())
-        self.assertIn("Logical event slots: 60", output.getvalue())
+        self.assertIn("timestamps mark interval ends", output.getvalue())
+        self.assertIn("Logical event slots: 40", output.getvalue())
 
     def test_naive_datetime_is_rejected(self):
         self.assert_cli_error(
