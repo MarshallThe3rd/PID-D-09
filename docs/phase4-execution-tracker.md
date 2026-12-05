@@ -19,9 +19,14 @@ complete. Integration acceptance remains **PENDING** across the workstream.
 - Unapproved T001/T002/T003 proposal documents are committed on
   `workstream/m0-decisions` (`f30e628`). T001 schema/identity is not finalized;
   DR-15 (Spark–Kafka stack) and DR-16 (FAO-56 contract) remain **OPEN**.
-- T005 is blocked on the official lecturer assignment/rubric. T006 is blocked on
-  student identifiers and explicit availability/confirmation. The provided
-  capability areas are recorded below; ticket assignments remain unchanged.
+- T005 is blocked on access to source materials: the coordinator confirms
+  `RUBRIK.md` exists, but `RUBRIK.md`, `TOPIK-3.md`, and the requested
+  `OUTPUT.md` are not present in the current workspace. The indicated local
+  Downloads directory was checked as `/root/Downloads` and is not accessible
+  in this Linux environment. T006 has known names and capabilities; only
+  student identifiers and explicit
+  availability/confirmation remain outstanding. Ticket assignments remain
+  unchanged.
 - Isolated workstream branches have started. Tested partial components are
   present on M2, M3/M4, and M5 branches; they do not complete their dependent
   tickets or establish integration. M1 master-data work is still in progress.
@@ -54,8 +59,8 @@ unchanged.
 | TICKET-002 | M0 — Decisions | Akbar Bintang Kusuma | — | **IN PROGRESS.** Candidate compatibility/bridge proposal in M0 branch `f30e628`; DR-15 remains OPEN and needs approval. |
 | TICKET-003 | M0 — Decisions | Purnama Ramadhansyah | — | **IN PROGRESS.** Candidate FAO-56 methods/vectors/tolerances documented in M0 branch `f30e628`; DR-16 remains OPEN and project inputs/tolerances need approval. |
 | TICKET-004 | M0 — Decisions | Purnama Ramadhansyah | — | **PR #4 open; proposal unapproved.** Obtain approval for event-time ordering/finalization contract before dependent behavior is accepted. |
-| TICKET-005 | M0 — Decisions | Akbar Bintang Kusuma | — | **Blocked.** Obtain and verify the official lecturer assignment/rubric; do not infer requirements. |
-| TICKET-006 | M0 — Team setup | Akbar Bintang Kusuma | Team roster | **Blocked in part.** Names/capability areas are supplied; collect student identifiers and explicit availability/confirmation. Do not change assignments. |
+| TICKET-005 | M0 — Decisions | Akbar Bintang Kusuma | — | **BLOCKED.** Coordinator confirms the rubric exists, but its source file and `TOPIK-3.md` are absent from this workspace; complete audit after source access. |
+| TICKET-006 | M0 — Team setup | Akbar Bintang Kusuma | Team roster | **BLOCKED.** Names/capability areas are known; collect student identifiers and explicit availability/confirmation. Keep approved assignments unchanged. |
 | TICKET-007 | M1 — Foundation | Akbar Bintang Kusuma | 002, 005 | **Pending.** Branch work may start; stack and rubric gates remain unresolved; no service startup evidence. |
 | TICKET-008 | M1 — Foundation | Gandung Bisma Alvareza | 001, 002, 007 | **Pending.** No database initialization/storage evidence verified; upstream schema and stack gates remain. |
 | TICKET-009 | M1 — Foundation | Gandung Bisma Alvareza | 001, 008 | **IN PROGRESS.** Pure master-data validation/access layer is tested (17 tests; branch `workstream/m1-infrastructure`, commit `bcfb1e3`); DB schema/seeds, effective dates for defaults, and upstream T001/T008 integration remain pending. |
