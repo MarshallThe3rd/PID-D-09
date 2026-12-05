@@ -14,7 +14,8 @@ evidence are all pending.
 The current M6 worktree contains the SPEC and ticket documents, but no application
 implementation, test suite, service configuration, or dashboard definitions. No
 tests or services were run for this scaffold. Open partial-scope PRs include T010
-timeline foundations (#3), the unapproved T004 proposal (#4), M2 field validation
+timeline foundations and a temporary range-only measurement sampler (#3), the
+unapproved T004 proposal (#4), M2 field validation
 and timestamp normalization (#5), M0 proposals/status corrections (#6), M1
 master-data validation (#7), the M3/M4 coverage kernel (#8), the M5 chunk helper
 (#9), and this M6 documentation scaffold (#10). Their isolated tests and documents

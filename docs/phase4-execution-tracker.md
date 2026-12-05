@@ -13,8 +13,9 @@ complete. Integration acceptance remains **PENDING** across the workstream.
 ## Current baseline and gates
 
 - PR [#3](https://github.com/MarshallThe3rd/PID-D-09/pull/3) remains open at
-  `d953bc0`; its T010 foundation suite previously reported 23 passing, not full
-  simulator acceptance.
+  `119d0f7`; the T010 simulator suite reports 29 passing tests. The added
+  measurement sampler is temporary and range-only; this is not full simulator
+  acceptance or reproducibility of complete logical telemetry records.
 - PR [#4](https://github.com/MarshallThe3rd/PID-D-09/pull/4) remains open with
   an unapproved T004 proposal.
 - Unapproved T001/T002/T003 proposal documents are committed on
@@ -71,7 +72,7 @@ unchanged.
 | TICKET-007 | M1 — Foundation | Akbar Bintang Kusuma | 002, 005 | **Pending.** Branch work may start; stack and rubric gates remain unresolved; no service startup evidence. |
 | TICKET-008 | M1 — Foundation | Gandung Bisma Alvareza | 001, 002, 007 | **Pending.** No database initialization/storage evidence verified; upstream schema and stack gates remain. |
 | TICKET-009 | M1 — Foundation | Gandung Bisma Alvareza | 001, 008 | **IN PROGRESS.** Pure master-data validation/access layer is tested (17 tests; branch `workstream/m1-infrastructure`, commit `bcfb1e3`, PR #7); DB schema/seeds, effective dates for defaults, and upstream T001/T008 integration remain pending. |
-| TICKET-010 | M2 — Simulator | Akbar Bintang Kusuma | 001, 009 | **Partial foundation only.** PR #3 open at `d953bc0`; 23 foundation tests previously passed. Generator work still requires T001/T009; no integrated telemetry acceptance. |
+| TICKET-010 | M2 — Simulator | Akbar Bintang Kusuma | 001, 009 | **Partial foundation only.** PR #3 open at `119d0f7`; 29 simulator tests pass for timeline, local PRNG, and temporary range-only measurement sampling. The sampler has no temporal dynamics, stable interval-keyed flow variation, canonical schema, or complete-record reproducibility. T001/T009 integration and full seven-day generation remain pending. |
 | TICKET-011 | M2 — Data quality | Akbar Bintang Kusuma | 001, 009, 010 | **IN PROGRESS.** Field validation plus schema-neutral UTC timestamp normalization are tested (19 tests; branch tip `2724cac`, PR #5); deterministic injection, identity/config integration, persistence, and watermarks remain pending. |
 | TICKET-012 | M2 — Live ingestion | Akbar Bintang Kusuma | 002, 007, 010, 011 | **Pending.** MQTT/bridge/Kafka integration not verified; stack and upstream components remain gates. |
 | TICKET-013 | M3 — Streaming core | Purnama Ramadhansyah | 004, 008, 011, 012 | **Pending.** Event-time processing, quarantine, and persistence not verified; T004 proposal remains unapproved. |
