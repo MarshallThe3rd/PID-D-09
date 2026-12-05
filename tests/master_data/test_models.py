@@ -77,6 +77,16 @@ class ApprovedDefaultsTests(unittest.TestCase):
         with self.assertRaisesRegex(ConfigurationValidationError, "wilting point"):
             SoilDefaults(30, 35, 30, 0.8, 0.3, 30, 0, 0, 0)
 
+    def test_alpha_must_be_between_zero_and_one_inclusively(self) -> None:
+        for alpha in (-0.01, 1.01):
+            with self.subTest(alpha=alpha):
+                with self.assertRaisesRegex(ConfigurationValidationError, "alpha"):
+                    SoilDefaults(30, 35, 15, 0.8, alpha, 30, 0, 0, 0)
+
+        for alpha in (0.0, 1.0):
+            with self.subTest(alpha=alpha):
+                SoilDefaults(30, 35, 15, 0.8, alpha, 30, 0, 0, 0)
+
     def test_invalid_alert_threshold_order_is_rejected(self) -> None:
         with self.assertRaisesRegex(ConfigurationValidationError, "soil moisture"):
             AlertThresholds(45, 15, 18, 40)

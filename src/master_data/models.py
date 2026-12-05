@@ -146,6 +146,8 @@ class SoilDefaults:
                 "wilting point must be below target VWC, which must be "
                 "below field capacity"
             )
+        if not 0 <= self.alpha <= 1:
+            raise ConfigurationValidationError("alpha must be between 0 and 1")
 
 
 @dataclass(frozen=True, slots=True)
