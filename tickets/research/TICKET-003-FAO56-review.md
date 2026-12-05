@@ -172,6 +172,29 @@ FAO-56 does say that hourly ET₀ values summed over 24 hours tend to compensate
 
 The FAO equations and source-example vectors are now documented, but TICKET-003 remains open. Before implementation, the team still needs to approve: (1) hourly station longitude and solar-time configuration; (2) solar telemetry interval semantics and integration; (3) daily RH-to-`ea` mapping, likely including daily `RHmax`/`RHmin` or an explicitly defined `RHmean`; (4) daily/hourly input aggregation and estimation versus incomplete-coverage behavior; and (5) both vector tolerances. This note does not edit the SPEC, change ticket status, approve those proposals, or complete TICKET-003. [Project SPEC §§10.1–10.3, 18 decision 3](../../SPEC.md) · [TICKET-003 acceptance criteria and Definition of Done](../TICKET-003.md)
 
+## 8. Independent numerical verification record
+
+The candidate Example 18 and Example 19 values were independently transcribed
+and evaluated with unrounded double-precision arithmetic. The daylight
+longitude vector used FAO's degrees-west convention: `Lz=15` and `Lm=16.25`.
+The independent run reproduced:
+
+| Vector | Independent result | FAO printed result |
+|---|---:|---:|
+| Daily Example 18 | 3.88025945 mm/day | 3.88 mm/day |
+| Hourly Example 19 daylight | 0.626923979 mm/hour | 0.63 mm/hour |
+| Hourly Example 19 night | 0.004343702 mm/hour | 0.00 mm/hour |
+
+The exact 90% boundaries were also independently checked:
+
+- hourly `3240/3600 = 90%` qualifies; `3239/3600 = 89.9722%` fails;
+- daily `77760/86400 = 90%` qualifies; `77759/86400 = 89.9988426%` fails.
+
+This verification confirms equation transcription and threshold arithmetic.
+It does not change the open mapping decisions or approve the candidate vectors
+and tolerances. The project status contract and no-fallback boundary vectors are
+recorded in [docs/et0-method.md](../../docs/et0-method.md).
+
 ## FAO-56 primary sources
 
 - [FAO Irrigation and Drainage Paper 56, Chapter 3 — Meteorological data](https://www.fao.org/4/X0490E/x0490e07.htm), including Eqs. 7–8, 11–20, 21–50, radiation Table 3, hourly solar-time definitions, missing-data guidance, and Example 2.
