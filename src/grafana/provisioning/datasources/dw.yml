@@ -1,0 +1,10 @@
+apiVersion: 1
+datasources:
+  - name: Warehouse
+    uid: dw
+    type: postgres
+    url: warehouse:5432
+    user: postgres
+    isDefault: true
+    jsonData: {database: dw, sslmode: disable}
+    secureJsonData: {password: $DB_PASSWORD}

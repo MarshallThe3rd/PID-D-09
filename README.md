@@ -6,7 +6,7 @@
 Butuh internet saat pertama kali (unduh image dan connector Spark-Kafka).
 
 - Dashboard: http://localhost:5000
-- Airflow: http://localhost:8080 (user `admin`, password: `docker compose exec airflow cat standalone_admin_password.txt`)
+- Airflow: http://localhost:8088 (user `admin`, password: `docker compose exec airflow cat standalone_admin_password.txt`)
 - Data historis tampil setelah DAG `etl_irigasi` sukses (tiap 10 menit, atau klik Trigger).
 
 ## Cek per tahap
@@ -26,3 +26,5 @@ Butuh internet saat pertama kali (unduh image dan connector Spark-Kafka).
 - `rain_mm` diperlakukan sebagai intensitas (mm/jam).
 - 4 data kotor: null, duplikat, di luar rentang, format waktu.
 - Neraca air harian (UTC): defisit = max(0, kemarin + ET0*Kc - hujan - irigasi). Tunda jika hujan >= 2 mm, cooldown 2 hari.
+
+- Grafana: http://localhost:3000

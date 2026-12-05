@@ -1,0 +1,301 @@
+{
+ "uid": "irigasi",
+ "title": "Irigasi Lahan Terbuka",
+ "schemaVersion": 39,
+ "refresh": "30s",
+ "time": {
+  "from": "now-3h",
+  "to": "now"
+ },
+ "panels": [
+  {
+   "id": 1,
+   "title": "Real-time: kelembaban tanah (window 5 menit)",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 12,
+    "h": 8
+   },
+   "datasource": {
+    "type": "postgres",
+    "uid": "dw"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "select window_start as time, zone_id as metric, avg_value as value from rt_agg where param='moisture_pct' and window_min=5 and $__timeFilter(window_start) order by 1",
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent"
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 2,
+   "title": "Real-time: suhu tanah (window 30 menit)",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 12,
+    "h": 8
+   },
+   "datasource": {
+    "type": "postgres",
+    "uid": "dw"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "select window_start as time, zone_id as metric, avg_value as value from rt_agg where param='soil_temp_c' and window_min=30 and $__timeFilter(window_start) order by 1",
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "celsius"
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 3,
+   "title": "Real-time: air irigasi per blok, estimasi liter (window 30 menit)",
+   "type": "table",
+   "gridPos": {
+    "x": 0,
+    "y": 8,
+    "w": 12,
+    "h": 8
+   },
+   "datasource": {
+    "type": "postgres",
+    "uid": "dw"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "select window_start, zone_id, round((avg_value*30)::numeric) as liter from rt_agg where param='flow_lpm' and window_min=30 order by 1 desc, 2 limit 12",
+     "format": "table"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   }
+  },
+  {
+   "id": 4,
+   "title": "Real-time: alert",
+   "type": "table",
+   "gridPos": {
+    "x": 12,
+    "y": 8,
+    "w": 12,
+    "h": 8
+   },
+   "datasource": {
+    "type": "postgres",
+    "uid": "dw"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "select ts, zone_id, device_id, value from rt_alert order by ts desc limit 30",
+     "format": "table"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   }
+  },
+  {
+   "id": 5,
+   "title": "Historis: kelembaban tanah per jam",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 0,
+    "y": 16,
+    "w": 24,
+    "h": 8
+   },
+   "datasource": {
+    "type": "postgres",
+    "uid": "dw"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "select time_id as time, zone_id as metric, avg(avg_value) as value from fact_zone_hourly where param='moisture_pct' group by 1,2 order by 1",
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent"
+    },
+    "overrides": []
+   },
+   "timeFrom": "10d"
+  },
+  {
+   "id": 6,
+   "title": "Historis: defisit air per blok (mm)",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 0,
+    "y": 24,
+    "w": 12,
+    "h": 8
+   },
+   "datasource": {
+    "type": "postgres",
+    "uid": "dw"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "select date::timestamp as time, zone_id as metric, deficit_mm as value from fact_irrigation order by 1",
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "timeFrom": "10d"
+  },
+  {
+   "id": 7,
+   "title": "Historis: air irigasi per blok per hari (liter)",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 12,
+    "y": 24,
+    "w": 12,
+    "h": 8
+   },
+   "datasource": {
+    "type": "postgres",
+    "uid": "dw"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "select date::timestamp as time, zone_id as metric, irrigation_l as value from fact_irrigation order by 1",
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "timeFrom": "10d"
+  },
+  {
+   "id": 8,
+   "title": "Rekomendasi irigasi",
+   "type": "table",
+   "gridPos": {
+    "x": 0,
+    "y": 32,
+    "w": 24,
+    "h": 8
+   },
+   "datasource": {
+    "type": "postgres",
+    "uid": "dw"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "select date, zone_id, status, round(volume_l::numeric) as liter, reason from fact_recommendation order by date desc, zone_id",
+     "format": "table"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   }
+  },
+  {
+   "id": 9,
+   "title": "Zona di luar kondisi optimal",
+   "type": "table",
+   "gridPos": {
+    "x": 0,
+    "y": 40,
+    "w": 12,
+    "h": 8
+   },
+   "datasource": {
+    "type": "postgres",
+    "uid": "dw"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "select zone_id, sum(out_of_range) as di_luar, sum(samples) as sampel from fact_zone_hourly where param='moisture_pct' group by 1 order by 2 desc",
+     "format": "table"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   }
+  },
+  {
+   "id": 10,
+   "title": "Data quality: disisipkan vs tertangkap",
+   "type": "table",
+   "gridPos": {
+    "x": 12,
+    "y": 40,
+    "w": 12,
+    "h": 8
+   },
+   "datasource": {
+    "type": "postgres",
+    "uid": "dw"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "select * from dq_report order by day desc, kind",
+     "format": "table"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   }
+  }
+ ]
+}

@@ -100,4 +100,16 @@ services:
     volumes: ["./src/airflow/dags:/opt/airflow/dags:ro"]
     depends_on: {mysql: {condition: service_healthy}, warehouse: {condition: service_healthy}, mongo: {condition: service_started}}
 
+  grafana:
+    image: grafana/grafana:11.1.0
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD:-pid12345}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana-dash/irigasi.json
+    ports: ["3000:3000"]
+    volumes:
+      - ./src/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./src/grafana/dashboards:/var/lib/grafana-dash:ro
+    depends_on: {warehouse: {condition: service_healthy}}
+
 volumes: {mongo: {}, mysql: {}, pg: {}, ivy: {}}
