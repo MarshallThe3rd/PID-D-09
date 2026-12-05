@@ -39,6 +39,21 @@ Dimensi lain: dim_crop (ambang per tanaman) dan dim_device.
 ## 5. Bukti progres
 Screenshot disimpan di `src/assets/`. Riwayat commit di GitHub menunjukkan waktu pengerjaan sebenarnya; pipeline versi ringkas masuk pada 5 Desember 2026.
 
+![Status semua layanan Docker](src/assets/docker-ps.png)
+*Gambar 1. Semua layanan berjalan lewat `docker compose up`.*
+
+![DAG etl_irigasi di Airflow](src/assets/airflow-dag.png)
+*Gambar 2. DAG `etl_irigasi` dengan run berstatus sukses.*
+
+![Dashboard Grafana real-time](src/assets/grafana-realtime.png)
+*Gambar 3. Dashboard real-time.*
+
+![Dashboard Grafana historis 7 hari](src/assets/grafana-historis.png)
+*Gambar 4. Dashboard historis 7 hari.*
+
+![Neraca air dan rekomendasi irigasi](src/assets/neraca-air.png)
+*Gambar 5. Neraca air dan rekomendasi irigasi.*
+
 ## 6. Data quality
 | Jenis | Cara deteksi | Penanganan |
 |---|---|---|
@@ -48,15 +63,15 @@ Screenshot disimpan di `src/assets/`. Riwayat commit di GitHub menunjukkan waktu
 | Format waktu (epoch, WIB) | bukan ISO berakhiran Z | dinormalkan ke UTC |
 
 <!--DQ-->
-Diambil 05-12-2026 20:02 WIB. Hari berjalan dapat sedikit selisih karena data masih masuk.
+Diambil 05-12-2026 20:14 WIB. Hari berjalan dapat sedikit selisih karena data masih masuk.
 
 | jenis | disisipkan | tertangkap |
 |---|---|---|
-| dup | 5448 | 5448 |
+| dup | 5680 | 5680 |
 | invalid | 0 | 0 |
-| null | 5392 | 5392 |
-| range | 5442 | 5442 |
-| time | 13376 | 13376 |
+| null | 5667 | 5667 |
+| range | 5683 | 5683 |
+| time | 13980 | 13980 |
 <!--/DQ-->
 
 ## 7. Tantangan signature: neraca air
@@ -83,7 +98,7 @@ Contoh rekomendasi:
 
 ## 8. Tiga temuan berbasis data
 <!--TEMUAN-->
-Diambil 05-12-2026 20:02 WIB dari warehouse.
+Diambil 05-12-2026 20:14 WIB dari warehouse.
 
 ### 8.1 Air irigasi tidak merata antar blok
 BLOK-4 menerima air terbanyak (5474 L), BLOK-2 paling sedikit (3490 L).
@@ -98,15 +113,15 @@ BLOK-4 menerima air terbanyak (5474 L), BLOK-2 paling sedikit (3490 L).
 | BLOK-2 | 3490 |
 
 ### 8.2 Waktu di luar kondisi optimal berbeda antar blok
-BLOK-4 paling sering di luar rentang tanaman (38.6% sampel).
+BLOK-4 paling sering di luar rentang tanaman (37.0% sampel).
 
 | blok | persen_di_luar_optimal |
 |---|---|
-| BLOK-4 | 38.6 |
-| BLOK-3 | 31.0 |
-| BLOK-1 | 11.0 |
+| BLOK-4 | 37.0 |
+| BLOK-3 | 33.9 |
+| BLOK-1 | 10.5 |
 | BLOK-2 | 0.5 |
-| BLOK-5 | 0.5 |
+| BLOK-5 | 0.4 |
 | BLOK-6 | 0.0 |
 
 ### 8.3 Volume rekomendasi dibanding air yang diberikan
