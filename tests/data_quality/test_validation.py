@@ -1,8 +1,10 @@
+from datetime import datetime, timezone
 import unittest
 
 from src.data_quality.validation import (
     FieldPolicy,
     FieldRepresentation,
+    normalize_timestamp,
     rainfall_field_policy,
     validate_fields,
 )
@@ -222,6 +224,57 @@ class PolicyValidationTests(unittest.TestCase):
         result = validate_fields({}, {"air_temp_c": POLICIES["air_temp_c"]})
         self.assertEqual(result.values, {})
         self.assertEqual(result.issues, ())
+
+
+class TimestampNormalizationTests(unittest.TestCase):
+    def test_canonical_utc_suffix_is_accepted(self):
+        result = normalize_timestamp(
+            "2026-11-26T17:00:01Z",
+            format="iso8601",
+        )
+
+        self.assertEqual(
+            result,
+            datetime(2026, 11, 26, 17, 0, 1, tzinfo=timezone.utc),
+        )
+
+    def test_iso_timestamp_with_offset_is_normalized_to_utc(self):
+        result = normalize_timestamp(
+            "2026-11-27T00:00:01+07:00",
+            format="iso8601",
+        )
+
+        self.assertEqual(
+            result,
+            datetime(2026, 11, 26, 17, 0, 1, tzinfo=timezone.utc),
+        )
+
+    def test_explicit_epoch_milliseconds_are_normalized_to_utc(self):
+        result = normalize_timestamp(1795712401000, format="unix_epoch_ms")
+
+        self.assertEqual(
+            result,
+            datetime(2026, 11, 26, 17, 0, 1, tzinfo=timezone.utc),
+        )
+
+    def test_naive_or_ambiguous_timestamps_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, "explicit UTC offset"):
+            normalize_timestamp("2026-11-27T00:00:01", format="iso8601")
+        with self.assertRaisesRegex(ValueError, "ISO 8601"):
+            normalize_timestamp(1795712401000, format="iso8601")
+        with self.assertRaisesRegex(ValueError, "ISO 8601"):
+            normalize_timestamp("not-a-timestamp", format="iso8601")
+
+    def test_unsupported_format_and_invalid_epoch_values_are_rejected(self):
+        for value, value_format in (
+            ("2026-11-27T00:00:01Z", "unix_seconds"),
+            (True, "unix_epoch_ms"),
+            (1795712401000.0, "unix_epoch_ms"),
+            (10**30, "unix_epoch_ms"),
+        ):
+            with self.subTest(value=value, value_format=value_format):
+                with self.assertRaises(ValueError):
+                    normalize_timestamp(value, format=value_format)
 
 
 if __name__ == "__main__":

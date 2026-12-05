@@ -6,6 +6,7 @@ import math
 import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from numbers import Real
 from typing import Any
@@ -83,6 +84,35 @@ def rainfall_field_policy(
     normal_max = normal_intensity * interval / 3600
     hard_max = hard_intensity * interval / 3600
     return FieldPolicy(0, hard_max, 0, normal_max)
+
+
+def normalize_timestamp(value: Any, *, format: str) -> datetime:
+    """Normalize an explicitly identified timestamp representation to UTC."""
+    if format == "iso8601":
+        if not isinstance(value, str):
+            raise ValueError("timestamp must be an ISO 8601 string")
+        iso_value = f"{value[:-1]}+00:00" if value.endswith("Z") else value
+        try:
+            parsed = datetime.fromisoformat(iso_value)
+        except ValueError as error:
+            raise ValueError("timestamp must be an ISO 8601 string") from error
+        if parsed.tzinfo is None or parsed.utcoffset() is None:
+            raise ValueError("timestamp must include an explicit UTC offset")
+        return parsed.astimezone(timezone.utc)
+
+    if format == "unix_epoch_ms":
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise ValueError("Unix epoch milliseconds must be an integer")
+        try:
+            return datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(
+                milliseconds=value
+            )
+        except (OverflowError, ValueError) as error:
+            raise ValueError(
+                "Unix epoch milliseconds are outside datetime range"
+            ) from error
+
+    raise ValueError("format must be 'iso8601' or 'unix_epoch_ms'")
 
 
 def validate_fields(

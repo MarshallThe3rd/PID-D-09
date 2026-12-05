@@ -16,6 +16,11 @@ moisture are normalized only when the caller supplies the corresponding
 explicit representation marker. Numeric strings must use an unambiguous
 decimal/exponent form.
 
+`normalize_timestamp(value, format=...)` converts timezone-aware ISO 8601
+strings and explicitly tagged integer Unix epoch milliseconds to UTC-aware
+`datetime` values. It rejects naive timestamps and does not infer timestamp
+units; callers retain the original value separately for raw-payload provenance.
+
 Validation issue codes are `MISSING_VALUE`, `INVALID_NUMERIC`,
 `UNSUPPORTED_REPRESENTATION`, `OUT_OF_HARD_RANGE`, and
 `OUT_OF_NORMAL_RANGE` (warning; value retained).
