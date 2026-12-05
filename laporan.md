@@ -13,6 +13,7 @@ flowchart LR
   MG --> A[Airflow + Pandas] --> W
   MY[(MySQL master)] --> A
   W --> G[Grafana]
+  W --> D[Dashboard Flask]
 ```
 
 ## 3. Perangkat dan skema pesan
