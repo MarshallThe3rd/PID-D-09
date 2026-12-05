@@ -60,4 +60,4 @@ Password Airflow: `docker compose exec airflow cat standalone_admin_password.txt
 
 Reset total: `docker compose down -v`
 
-`SPEC.md`, `HANDOVER.md`, dan `tickets/` adalah arsip perencanaan; rancangannya berbeda dari sistem akhir.
+`arsip/` (berisi `SPEC.md`, `HANDOVER.md`, dan `tickets/`) adalah arsip perencanaan; rancangannya berbeda dari sistem akhir.
