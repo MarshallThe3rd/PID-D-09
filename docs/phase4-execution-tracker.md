@@ -25,10 +25,10 @@ complete. Integration acceptance remains **PENDING** across the workstream.
 - Isolated workstream branches have started. Tested partial components are
   present on M2, M3/M4, and M5 branches; they do not complete their dependent
   tickets or establish integration. M1 master-data work is still in progress.
-- M0, M2, M3/M4, M5, and M6 branches are pushed. Pull-request creation is still
-  pending because the available GitHub browser session is signed out and no
-  authenticated PR-creation CLI/tool is available. PR #3 and PR #4 remain the
-  existing open requests; neither was merged.
+- M0, M1, M2, M3/M4, M5, and M6 branches are pushed. Pull-request creation is
+  still pending because the available GitHub browser session is signed out and
+  no authenticated PR-creation CLI/tool is available. PR #3 and PR #4 remain
+  the existing open requests; neither was merged.
 - This M6 worktree contains documentation scaffolds, not application
   implementation, services, or dashboard definitions. All integration and
   dashboard checks remain pending.
