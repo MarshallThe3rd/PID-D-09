@@ -1,67 +1,148 @@
-# Laporan Akhir: Smart Irrigation Data Platform (PID-D-09, Topik 3B)
+# Laporan Akhir: Smart Irrigation Data Platform
 
-## 1. Ringkasan dan masalah
-Pengelola lahan perlu memantau kelembaban tanah dan cuaca, lalu memutuskan blok mana yang perlu diairi dan berapa volumenya. Sistem ini mensimulasikan 26 perangkat pada 6 blok.
+| Mata kuliah | Pengolahan dan Integrasi Data (PID) |
+|---|---|
+| Kelompok | PID-D-09 |
+| Topik | 3 Varian B — Irigasi Lahan Terbuka |
+
+## 1. Ringkasan
+Pengelola lahan perlu mengetahui blok mana yang perlu diairi, berapa volume air yang disarankan, dan kapan irigasi sebaiknya ditunda. Proyek ini membangun platform data simulasi untuk menjawab kebutuhan tersebut melalui pemantauan 26 perangkat pada 6 blok lahan. Telemetri diproses melalui jalur streaming dan historis, disimpan di warehouse, lalu ditampilkan di dashboard.
 
 ## 2. Arsitektur
+Sistem memiliki dua jalur pemrosesan. Jalur real-time mengolah telemetri langsung dari Kafka dengan Spark, lalu menyimpan agregasi dan alert ke PostgreSQL. Jalur historis mengarsipkan pesan mentah di MongoDB; Airflow mengambilnya, membersihkan dan mengagregasikannya dengan Pandas, lalu memuat hasil serta rekomendasi ke PostgreSQL. MySQL menyimpan data master blok, tanaman, perangkat, dan ambang kelembapan.
+
 ```mermaid
 flowchart LR
-  S[Simulator] --> M[MQTT] --> B[Bridge] --> K[Kafka]
-  K --> SP[Spark] --> W[(PostgreSQL)]
-  K --> R[Raw consumer] --> MG[(MongoDB)]
-  S -. backfill 7 hari .-> MG
-  MG --> A[Airflow + Pandas] --> W
-  MY[(MySQL master)] --> A
+  S[Simulator] -->|telemetri live| M[MQTT]
+  M --> B[Bridge] --> K[Kafka]
+  K --> SP[Spark streaming]
+  SP -->|agregasi dan alert| W[(PostgreSQL / warehouse)]
+  K --> R[Raw consumer] --> MG[(MongoDB / data mentah)]
+  S -.->|backfill 7 hari| MG
+  MG --> A[Airflow + Pandas]
+  MY[(MySQL / data master)] --> A
+  A -->|hasil ETL dan rekomendasi| W
   W --> G[Grafana]
   W --> D[Dashboard Flask]
 ```
 
-## 3. Perangkat dan skema pesan
-| Perangkat | Jumlah | Field |
-|---|---|---|
-| Sensor tanah (10, 30, 60 cm) | 18 | moisture_pct, soil_temp_c |
-| Stasiun cuaca | 2 | air_temp_c, humidity_pct, wind_ms, rain_mm, solar_wm2 |
-| Katup irigasi | 6 | valve_open, flow_lpm |
+Kafka menerima aliran telemetri dari bridge. Spark menghitung agregasi dengan window 5 dan 30 menit serta membuat alert; raw consumer menyimpan pesan untuk ETL historis. DAG `etl_irigasi` dijadwalkan setiap 10 menit. Pada setiap run, DAG membaca data MongoDB dan master data MySQL, melakukan pembersihan serta perhitungan dengan Pandas, kemudian memuat ulang tabel warehouse. Dashboard Grafana dan Flask membaca hasil dari PostgreSQL.
+
+## 3. Perangkat dan data
+Simulator mengirim satu pesan per detik dari setiap perangkat. Jumlah 26 perangkat ini melampaui syarat minimal 20 perangkat pada Topik 3B.
+
+| Jenis perangkat | Jumlah sistem (minimum topik) | Data yang dicatat |
+|---|---:|---|
+| Sensor tanah, kedalaman 10, 30, dan 60 cm (6 per kedalaman) | 18 (12) | Kelembapan tanah (`moisture_pct`) dan suhu tanah (`soil_temp_c`) |
+| Stasiun cuaca | 2 (2) | Suhu udara (`air_temp_c`), kelembapan udara (`humidity_pct`), kecepatan angin (`wind_ms`), hujan (`rain_mm`), dan radiasi matahari (`solar_wm2`) |
+| Katup irigasi | 6 (6) | Status katup (`valve_open`) dan debit (`flow_lpm`) |
+| **Total** | **26** | |
+
+Simulator membentuk siklus siang-malam pada suhu dan radiasi, serta kelembapan tanah yang menurun bertahap dan naik kembali mengikuti jadwal irigasi atau hujan buatan. Pola tersebut adalah data sintetis untuk pengujian, bukan hasil pengukuran lapangan.
+
+Setiap pesan membawa identitas perangkat, jenis perangkat, blok, waktu, dan objek data. Contoh berikut menunjukkan satu pembacaan sensor tanah:
 
 ```json
-{"device_id":"SOIL-01-10","device_type":"soil","zone_id":"BLOK-1","timestamp":"2026-11-28T00:00:00Z","data":{"moisture_pct":25.1,"soil_temp_c":25.2}}
+{
+  "device_id": "SOIL-01-10",
+  "device_type": "soil",
+  "zone_id": "BLOK-1",
+  "timestamp": "2026-11-28T00:00:00Z",
+  "data": {
+    "moisture_pct": 25.1,
+    "soil_temp_c": 25.2
+  }
+}
 ```
 
-## 4. Star schema
+## 4. Model data warehouse
+Warehouse menggunakan skema bintang untuk menghubungkan hasil pengukuran dan perhitungan dengan data zona, waktu, perangkat, dan tanaman.
+
 ```mermaid
 erDiagram
   dim_zone ||--o{ fact_zone_hourly : zone_id
+  dim_device ||--o{ fact_zone_hourly : device_id
   dim_time ||--o{ fact_zone_hourly : time_id
   dim_zone ||--o{ fact_irrigation : zone_id
   dim_zone ||--o{ fact_recommendation : zone_id
+  dim_zone ||--|| dim_crop : zone_id
+  dim_zone {
+    text zone_id PK
+  }
+  dim_time {
+    timestamp time_id PK
+    date date
+    int hour
+  }
+  dim_device {
+    text device_id PK
+    text device_type
+    text zone_id
+  }
+  dim_crop {
+    text zone_id PK
+    text crop
+    float area_m2
+    float kc
+    float moisture_min
+    float moisture_max
+    float deficit_threshold_mm
+  }
+  fact_zone_hourly {
+    timestamp time_id FK
+    text zone_id FK
+    text device_id FK
+    text param
+    float avg_value
+    int samples
+    int out_of_range
+  }
+  fact_irrigation {
+    date date
+    text zone_id FK
+    float et0_mm
+    float rain_mm
+    float irrigation_l
+    float deficit_mm
+  }
+  fact_recommendation {
+    date date
+    text zone_id FK
+    text status
+    float volume_l
+    float deficit_mm
+    text reason
+  }
 ```
-Dimensi lain: dim_crop (ambang per tanaman) dan dim_device.
 
-## 5. Bukti progres
-Screenshot disimpan di `src/assets/`. Riwayat commit di GitHub menunjukkan waktu pengerjaan sebenarnya; pipeline versi ringkas masuk pada 5 Desember 2026.
+`fact_zone_hourly` menyimpan rata-rata nilai per jam beserta jumlah sampel dan sampel kelembapan di luar rentang tanaman. `fact_irrigation` dan `fact_recommendation` menyimpan data per tanggal dan blok, sehingga warehouse dapat menjawab jumlah air aktual maupun rekomendasi per blok per hari. Tabel rekomendasi juga menyimpan status, volume, defisit, dan alasan pemicu. `dim_crop` memuat luas blok, koefisien tanaman (`Kc`), rentang kelembapan, dan ambang defisit. Tabel `dq_report` mencatat jumlah data kotor yang disisipkan dan tertangkap; tabel `rt_agg` dan `rt_alert` menyimpan hasil streaming.
 
-![Status semua layanan Docker](src/assets/docker-ps.png)
-*Gambar 1. Semua layanan berjalan lewat `docker compose up`.*
+## 5. Tampilan dashboard
+Gambar berikut adalah tangkapan layar dashboard yang diberikan untuk laporan ini. Nilai dan waktu pada tangkapan layar merupakan cuplikan saat gambar diambil.
 
-![DAG etl_irigasi di Airflow](src/assets/airflow-dag.png)
-*Gambar 2. DAG `etl_irigasi` dengan run berstatus sukses.*
+![Dashboard real-time kelembapan, suhu, estimasi air per blok, dan alert](src/assets/grafana-realtime-2026-12-05.jpeg)
+*Gambar 1. Metrik real-time: kelembapan tanah dengan window 5 menit, suhu tanah dan estimasi air per blok dengan window 30 menit, serta alert.*
 
-![Dashboard Grafana real-time](src/assets/grafana-realtime.png)
-*Gambar 3. Dashboard real-time.*
+![Dashboard historis kelembapan, defisit, dan irigasi per blok](src/assets/grafana-historis-2026-12-05.jpeg)
+*Gambar 2. Grafik historis kelembapan, defisit air, dan volume irigasi. Rentang waktu yang tampak pada tangkapan layar adalah Last 10 days.*
 
-![Dashboard Grafana historis 7 hari](src/assets/grafana-historis.png)
-*Gambar 4. Dashboard historis 7 hari.*
+![Tabel rekomendasi irigasi per blok](src/assets/rekomendasi-irigasi-2026-12-05.jpeg)
+*Gambar 3. Cuplikan tabel rekomendasi, termasuk status, volume, dan alasan.*
 
-![Neraca air dan rekomendasi irigasi](src/assets/neraca-air.png)
-*Gambar 5. Neraca air dan rekomendasi irigasi.*
+![Tabel zona di luar kondisi optimal dan kualitas data](src/assets/zona-dan-kualitas-data-2026-12-05.jpeg)
+*Gambar 4. Jumlah sampel di luar kondisi optimal per zona serta data kualitas yang disisipkan dan tertangkap.*
 
-## 6. Data quality
-| Jenis | Cara deteksi | Penanganan |
+## 6. Kualitas data
+Simulator menyisipkan empat jenis data kotor. ETL mendeteksi anomali dan menerapkan penanganan yang sesuai sebelum hasil bersih dimuat ke warehouse.
+
+| Jenis | Deteksi | Penanganan |
 |---|---|---|
-| Null | nilai kosong | nilai dibuang |
-| Duplikat | device_id dan waktu sama | pesan dibuang |
-| Di luar rentang | batas fisik | nilai dibuang |
-| Format waktu (epoch, WIB) | bukan ISO berakhiran Z | dinormalkan ke UTC |
+| Null | Nilai pengukuran kosong | Nilai tersebut dibuang |
+| Duplikat | `device_id` dan waktu sama | Pesan duplikat dibuang |
+| Di luar rentang | Nilai melampaui batas fisik parameter | Nilai tersebut dibuang |
+| Format waktu | Epoch atau waktu yang tidak berakhiran `Z` | Waktu diparse dan dinormalkan ke UTC |
+
+Jumlah data yang disisipkan dan tertangkap dicatat di `dq_report`. Angka yang sama menunjukkan bahwa, pada data simulasi ini, penanda dari simulator cocok dengan jumlah baris yang ditolak atau dinormalisasi oleh ETL. Hasil ini menguji alur pemrosesan, bukan membuktikan akurasi pada data lapangan.
 
 <!--DQ-->
 Diambil 05-12-2026 20:14 WIB. Hari berjalan dapat sedikit selisih karena data masih masuk.
@@ -75,8 +156,15 @@ Diambil 05-12-2026 20:14 WIB. Hari berjalan dapat sedikit selisih karena data ma
 | time | 13980 | 13980 |
 <!--/DQ-->
 
-## 7. Tantangan signature: neraca air
-ET0 Hargreaves dari suhu minimum, maksimum, dan radiasi ekstraterestrial. `defisit = max(0, kemarin + ET0 x Kc - hujan - irigasi)`. Rekomendasi dibuat bila defisit melewati ambang blok, ditunda bila hujan >= 2 mm, dengan cooldown 2 hari. Data pemicu disimpan di kolom reason. Aturan tunda dan cooldown juga diuji di `tests/test_logic.py`.
+## 7. Perhitungan neraca air dan rekomendasi
+ET0 dihitung dengan metode Hargreaves dari suhu minimum dan maksimum harian serta radiasi ekstraterestrial. Suhu harian diestimasi dari persentil data suhu udara; inputnya berasal dari simulator.
+
+```text
+defisit_mm = max(0, defisit_sebelumnya + ET0 x Kc - hujan_mm - irigasi_mm)
+irigasi_mm = irigasi_liter / luas_blok_m2
+```
+
+Pengurangan irigasi menggunakan satuan kedalaman air: satu liter per meter persegi setara dengan satu milimeter. Sistem membuat rekomendasi ketika defisit melewati ambang blok yang ditentukan berdasarkan tanaman. Jika hujan harian mencapai 2 mm atau lebih, rekomendasi ditunda; cooldown 2 hari membatasi pengulangan rekomendasi irigasi. Jika irigasi direkomendasikan, volumenya dihitung dari defisit dan luas blok. Alasan dan nilai pemicu dicatat agar hasil dapat ditelusuri.
 
 <!--SIGNATURE-->
 | status | jumlah | liter |
@@ -97,7 +185,9 @@ Contoh rekomendasi:
 | 2026-12-03 | BLOK-2 | IRIGASI | 5899 | defisit 11.8 mm > ambang 10.0 mm; ET0 6.2 mm, hujan 0.0 mm |
 <!--/SIGNATURE-->
 
-## 8. Tiga temuan berbasis data
+## 8. Temuan berbasis data
+Temuan berikut dihitung dari warehouse. Nilainya merupakan cuplikan pada waktu pengisian laporan dan membantu membandingkan pola antarzona; temuan ini bukan pengukuran kebutuhan air yang tervalidasi di lapangan.
+
 <!--TEMUAN-->
 Diambil 05-12-2026 20:14 WIB dari warehouse.
 
@@ -129,13 +219,32 @@ BLOK-4 paling sering di luar rentang tanaman (37.0% sampel).
 Total rekomendasi 70913 L, air diberikan simulator 25261 L. Rekomendasi tidak menggerakkan katup, sehingga selisih ini perlu dibaca sebagai bahan kalibrasi, bukan kebutuhan air yang pasti.
 <!--/TEMUAN-->
 
-## 9. Pengujian, reprodusibilitas, dan keterbatasan
-- Tes logika: `python tests/test_logic.py`.
-- Reset dan jalankan dari nol: `docker compose down -v` lalu `docker compose up -d --build`.
-- Backfill berinterval 60 detik (live 1 detik).
-- Parameter kelembaban simulator diatur agar sebagian waktu berada di bawah minimum tanaman.
-- Alert memakai ambang dim_crop, sehingga baru aktif setelah DAG pertama sukses.
-- Neraca air belum terkalibrasi dengan model kelembaban; rekomendasi tidak menggerakkan katup.
+## 9. Pengujian, reproduksibilitas, dan keterbatasan
+### Pengujian logika
+Jalankan dari direktori proyek:
+
+```bash
+python tests/test_logic.py
+```
+
+Tes ini memeriksa logika neraca air, termasuk penundaan saat hujan dan cooldown rekomendasi.
+
+### Menjalankan ulang pipeline
+Untuk memulai dari kondisi bersih:
+
+```bash
+docker compose down -v
+docker compose up -d --build
+```
+
+Backfill berjalan dalam interval 60 detik, sedangkan simulator live mengirim data setiap detik. Tunggu Airflow aktif dan DAG `etl_irigasi` menyelesaikan run pertamanya sebelum memeriksa tabel hasil.
+
+### Keterbatasan
+- Backfill berinterval 60 detik, bukan data historis sungguhan.
+- Neraca air belum terkalibrasi, dan rekomendasi irigasi belum menggerakkan katup.
+- Tidak ada injeksi data terlambat (late data).
+- ETL memproses ulang seluruh data pada tiap run.
+- Penundaan saat hujan terbukti di tes logika, tetapi belum tentu muncul pada data simulasi.
 
 ## 10. Kontribusi anggota
 Berdasarkan riwayat commit Git di semua branch.
