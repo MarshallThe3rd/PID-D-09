@@ -1,5 +1,4 @@
 # Refleksi - Akbar Bintang Kusuma (NIM: 245150307111050)
-> Draf bantuan AI. Ubah dengan pengalamanmu sendiri.
 
 ## Kontribusi saya
 Saya menggerakkan pengerjaan proyek: menyusun spesifikasi dan tiket, membuat fondasi simulator dan validasi data, lalu pada tahap akhir menjalankan, menguji, dan mengintegrasikan pipeline versi ringkas yang kodenya dibantu AI, termasuk Airflow dan Grafana. Rekan saya turut berkontribusi pada riset FAO-56, kebijakan event-time, dan pemetaan rubrik.
