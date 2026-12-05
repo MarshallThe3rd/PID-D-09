@@ -27,15 +27,17 @@ is attached here. A suggested target does not assert that the target exists.
 
 ## External assignment inputs
 
-The coordinator confirms the official lecturer rubric exists as `RUBRIK.md`.
-However, `RUBRIK.md` and `TOPIK-3.md` are not present in the checked workspace.
-The coordinator identified Downloads as the location of `OUTPUT.md`, but the
-environment has `HOME=/root` and no accessible `/root/Downloads` directory.
-Therefore TICKET-005's line-by-line rubric audit remains pending source access;
-no rubric criteria are inferred here. TICKET-006 has the supplied three-member
-roster and capability areas; student identifiers and explicit
-availability/confirmation are still pending. Existing ticket owners are
-unchanged.
+The project owner provided `RUBRIK.md` and `TOPIK-3.md` for review. A separate
+draft requirement mapping is being added by PR #6 as
+[`docs/assignment-compliance.md`](../assignment-compliance.md). That matrix is
+not yet independently reviewed, and identified gaps are not approved SPEC
+changes. The rubric points to W1/W3/W5 item lists in a README, but the supplied
+project README does not contain those lists; obtain the referenced milestone
+checklist before claiming that part of rubric coverage.
+
+TICKET-006 has the supplied three-member roster and capability areas; student
+identifiers and explicit availability/confirmation are still pending.
+Existing ticket owners are unchanged.
 
 ## 17.1 Assignment-scale and reproducibility
 
@@ -136,6 +138,7 @@ Do not change a row from `PENDING` until its test/evidence target is run or revi
 the result is linked from the target artifact, and a reviewer confirms it against
 the cited SPEC sections. Record failures and blockers rather than substituting an
 unsupported proxy. In particular, keep the T001 schema/identity dependency, T004
-event-time proposal approval, T005 source access for the confirmed rubric,
-T006 student identifiers and availability/confirmation, and open DR-15/DR-16
-visible; do not treat the T010 foundation baseline as integrated acceptance.
+event-time proposal approval, T005 independent review and disposition of
+assignment discrepancies, T006 student identifiers and
+availability/confirmation, and open DR-15/DR-16 visible; do not treat the
+T010 foundation baseline as integrated acceptance.

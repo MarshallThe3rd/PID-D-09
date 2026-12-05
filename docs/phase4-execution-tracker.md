@@ -13,24 +13,22 @@ complete. Integration acceptance remains **PENDING** across the workstream.
 ## Current baseline and gates
 
 - PR [#3](https://github.com/MarshallThe3rd/PID-D-09/pull/3) remains open at
-  `119d0f7`; the T010 simulator suite reports 29 passing tests. The added
+  `5fbf2ae`; the T010 simulator suite reports 29 passing tests. The added
   measurement sampler is temporary and range-only; this is not full simulator
   acceptance or reproducibility of complete logical telemetry records.
 - PR [#4](https://github.com/MarshallThe3rd/PID-D-09/pull/4) remains open with
   an unapproved T004 proposal.
 - Unapproved T001/T002/T003 proposal documents are committed on
-  `workstream/m0-decisions` (`e7f6546`); PR
+  `workstream/m0-decisions` (`2034663`); PR
   [#6](https://github.com/MarshallThe3rd/PID-D-09/pull/6) is open. T001
   schema/identity is not finalized; DR-15 (Spark–Kafka stack) and DR-16
   (FAO-56 contract) remain **OPEN**.
-- T005 is blocked on access to source materials: the coordinator confirms
-  `RUBRIK.md` exists, but `RUBRIK.md`, `TOPIK-3.md`, and the requested
-  `OUTPUT.md` are not present in the current workspace. The indicated local
-  Downloads directory was checked as `/root/Downloads` and is not accessible
-  in this Linux environment. T006 has known names and capabilities; only
-  student identifiers and explicit
-  availability/confirmation remain outstanding. Ticket assignments remain
-  unchanged.
+- `RUBRIK.md` and `TOPIK-3.md` have now been provided. A draft requirement
+  matrix is being added by PR #6; independent review and any approval of
+  proposed scope changes remain pending. The rubric's referenced W1/W3/W5
+  checklist is absent from the supplied project README. T006 has known names
+  and capabilities; student identifiers and explicit availability/confirmation
+  remain outstanding. Ticket assignments remain unchanged.
 - Isolated workstream branches have started. Tested partial components are
   present on M2, M3/M4, and M5 branches; they do not complete their dependent
   tickets or establish integration. M1 master-data work is still in progress.
@@ -63,13 +61,13 @@ unchanged.
 
 | Ticket | Milestone | Primary owner | Official dependencies | Current status / next gate |
 |---|---|---|---|---|
-| TICKET-001 | M0 — Decisions | Akbar Bintang Kusuma | — | **IN PROGRESS.** Unapproved schema/identity proposal on M0 branch `6ac3010`, PR #6; team approval is outstanding. |
-| TICKET-002 | M0 — Decisions | Akbar Bintang Kusuma | — | **IN PROGRESS.** Unapproved compatibility/bridge proposal on M0 branch `6ac3010`, PR #6; DR-15 remains OPEN. |
-| TICKET-003 | M0 — Decisions | Purnama Ramadhansyah | — | **IN PROGRESS.** Unapproved FAO-56 methods/vectors/tolerances proposal on M0 branch `6ac3010`, PR #6; DR-16 remains OPEN. |
+| TICKET-001 | M0 — Decisions | Akbar Bintang Kusuma | — | **IN PROGRESS.** Unapproved schema/identity proposal on M0 branch `2034663`, PR #6; team approval is outstanding. |
+| TICKET-002 | M0 — Decisions | Akbar Bintang Kusuma | — | **IN PROGRESS.** Unapproved compatibility/bridge proposal on M0 branch `2034663`, PR #6; DR-15 remains OPEN. |
+| TICKET-003 | M0 — Decisions | Purnama Ramadhansyah | — | **IN PROGRESS.** Unapproved FAO-56 methods/vectors/tolerances proposal on M0 branch `2034663`, PR #6; DR-16 remains OPEN. |
 | TICKET-004 | M0 — Decisions | Purnama Ramadhansyah | — | **IN PROGRESS.** PR #4 is open with an unapproved event-time policy proposal; dependent behavior must not treat it as approved. |
-| TICKET-005 | M0 — Decisions | Akbar Bintang Kusuma | — | **BLOCKED.** Coordinator confirms rubric exists; source files are unavailable in this environment, so line-by-line audit and evidence mapping remain pending. |
+| TICKET-005 | M0 — Decisions | Akbar Bintang Kusuma | — | **IN PROGRESS.** `RUBRIK.md` and `TOPIK-3.md` reviewed; draft mapping is in PR #6 (`docs/assignment-compliance.md`). Second-member review and approval of any proposed SPEC changes remain pending; W1/W3/W5 checklist source is missing. |
 | TICKET-006 | M0 — Team setup | Akbar Bintang Kusuma | Team roster | **BLOCKED.** Names/capability areas are known; collect student identifiers and explicit availability/confirmation. Keep approved assignments unchanged. |
-| TICKET-007 | M1 — Foundation | Akbar Bintang Kusuma | 002, 005 | **Pending.** Branch work may start; stack and rubric gates remain unresolved; no service startup evidence. |
+| TICKET-007 | M1 — Foundation | Akbar Bintang Kusuma | 002, 005 | **Pending.** Rubric sources are available but the compliance review is not independently reviewed; stack decision and service startup evidence remain pending. |
 | TICKET-008 | M1 — Foundation | Gandung Bisma Alvareza | 001, 002, 007 | **Pending.** No database initialization/storage evidence verified; upstream schema and stack gates remain. |
 | TICKET-009 | M1 — Foundation | Gandung Bisma Alvareza | 001, 008 | **IN PROGRESS.** Pure master-data validation/access layer is tested (18 tests; branch `workstream/m1-infrastructure`, reviewed commit `341509c`, PR #7); DB schema/seeds, effective dates for defaults, and upstream T001/T008 integration remain pending. |
 | TICKET-010 | M2 — Simulator | Akbar Bintang Kusuma | 001, 009 | **Partial foundation only.** PR #3 open at `5fbf2ae`; 29 simulator tests pass for timeline, local PRNG, and temporary range-only measurement sampling. The sampler has no temporal dynamics, stable interval-keyed flow variation, canonical schema, or complete-record reproducibility. T001/T009 integration and full seven-day generation remain pending. |
@@ -87,7 +85,7 @@ unchanged.
 | TICKET-022 | M5 — Reconciliation | Gandung Bisma Alvareza | 004, 019, 020, 021 | **Pending.** Versioned late-data reconciliation not verified; event-time proposal remains unapproved. |
 | TICKET-023 | M6 — Dashboard | Gandung Bisma Alvareza | 007, 014, 015, 016, 018, 020, 021, 022 | **Pending.** No dashboard definitions or source tables are present in this worktree; do not create panels until real sources exist. |
 | TICKET-024 | M6 — Integration | Akbar Bintang Kusuma | 007–023, 005 | **IN PROGRESS.** Acceptance matrix and tracker are in PR #10; all live/backfill integrations, criterion-level results, and independent review remain pending. |
-| TICKET-025 | M6 — Delivery | Gandung Bisma Alvareza | 006, 024 | **Pending.** Final documentation/evidence depends on verified T024 results, T006 identifiers/availability confirmation, and T005 rubric findings. |
+| TICKET-025 | M6 — Delivery | Gandung Bisma Alvareza | 006, 024 | **Pending.** Final documentation/evidence depends on verified T024 results, T006 identifiers/availability confirmation, and resolution of T005 discrepancies. |
 
 ## Progress recording rules
 
