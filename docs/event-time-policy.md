@@ -1,12 +1,13 @@
 # Event-Time Ordering and Finalization Policy
 
-**Status:** Proposal for TICKET-004; not approved.
-**Ticket status:** decision/specification work (M0).
+**Status:** Implementation policy; project-owner authorization recorded 2026-12-05.
+**Ticket status:** Decision recorded for implementation (M0); downstream code and integration tests remain required.
 
-This document defines the project event-time policy needed for TICKET-004.
-It is not an implementation specification for Spark or the water-balance
-pipeline. DR-11 and DR-14 remain approved integration constraints. DR-15 and
-DR-16 remain OPEN and this policy does not assume their approval.
+This document defines the event-time policy for TICKET-004 and downstream
+implementations. It does not claim that Spark or water-balance integration is
+already implemented. DR-11 and DR-14 remain approved integration constraints;
+the project owner authorized the remaining ordering/finalization choices on
+2026-12-05.
 
 ## 1. Canonical event key
 
@@ -297,8 +298,9 @@ At local hour boundary `13:00:00`:
 4. Apply interval rainfall/flow and water balance at rank 70.
 5. Evaluate/re-arm recommendation triggers at rank 80.
 
-No implementation may substitute the daily ET₀ for the hourly provisional ET/ETc
-while DR-16 remains OPEN.
+No implementation may substitute the daily ET₀ for the hourly provisional
+ET/ETc. The two outputs use distinct FAO-56 time-step methods under the
+resolved DR-16 contract.
 
 ### Trace E — eligible delivery correction replay
 
@@ -325,22 +327,26 @@ The replay must not generate retroactive recommendations or actuation events.
 | Record older than 120 seconds | `LATE_DATA_QUARANTINE`; excluded from finalized live state. |
 | 5-minute/30-minute window duplicate | Deduplicate once by `message_id`; coverage counts no duplicate. |
 | Five-minute correction duplicate/replay | Same zone/boundary idempotency key; one current correction. |
-| Full local day with no hourly formula approval | No assumed daily final formula while DR-16 remains OPEN. |
+| Hourly values exist but daily required coverage fails | Preserve the qualifying hourly provisional values; publish no daily final ET₀ and record the coverage failure. |
 | Delivery correction replay | Atomic bundle only; previous bundle remains current on failure. |
 | Pending recommendation reconciliation | DR-14 cancel or preserve ID/deadline exactly as revalidation rules require. |
 
 ## 11. Open approval points
 
-The policy is complete for deterministic project specification, but it is not
-approved by this document. Team review must confirm:
+The project owner authorized this policy on 2026-12-05. Remaining verification
+is implementation work, not an unresolved design approval:
 
-- equal-timestamp precedence ranks;
-- the exact 120-second window finalization boundary;
-- the one-second and fixed-correction snapshot behavior;
-- daily finalization/reconciliation timing;
-- result-version naming and atomic publication mechanism;
-- integration of this policy with TICKET-013/014, TICKET-015, TICKET-016,
-  and TICKET-022.
+- TICKET-013/014 must test event ordering, coverage, watermarks, and finalization.
+- TICKET-015/016 must consume the same event-time ordering and configuration
+  boundary rules.
+- TICKET-022 must publish reconciliation versions atomically and retain prior
+  results.
+- Result versions are monotonically increasing integers scoped to a result
+  key; `current_result` is a pointer updated in the same MySQL transaction as
+  the new bundle. A failed transaction leaves the prior pointer unchanged.
 
-DR-11 and DR-14 remain approved integration constraints. DR-15 and DR-16 remain
-OPEN and must not be inferred to approve stack/formula choices.
+The selected transaction boundary is one zone/reconciliation bundle in the
+`irrigation_realtime` database. Historical warehouse publication records the
+same bundle ID and becomes current only after the realtime bundle commits.
+Cross-database partial publication is never presented as current; retries
+resume by bundle ID and idempotent result keys.
