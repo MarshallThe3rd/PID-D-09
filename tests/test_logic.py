@@ -7,7 +7,7 @@ from logic import clean, water_balance
 from devices import DEVICES
 
 random.seed(1)
-assert len(DEVICES) == 20
+assert len(DEVICES) == 26
 start = datetime(2026, 11, 28, tzinfo=timezone.utc)
 payloads, injected = [], Counter()
 for s in range(0, 86400, 60):

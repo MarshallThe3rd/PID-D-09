@@ -1,28 +1,63 @@
-# PID 3B - Irigasi Lahan Terbuka
+# Smart Irrigation Data Platform
 
-## Menjalankan
-    cp .env.example .env
-    docker compose up --build
-Butuh internet saat pertama kali (unduh image dan connector Spark-Kafka).
+**Mata Kuliah:** Pengolahan dan Integrasi Data (PID)
+**Kelompok:** PID-D-09
+**Topik:** 3 Varian B, Irigasi Lahan Terbuka
 
-- Dashboard: http://localhost:5000
-- Airflow: http://localhost:8080 (user `admin`, password: `docker compose exec airflow cat standalone_admin_password.txt`)
-- Data historis tampil setelah DAG `etl_irigasi` sukses (tiap 10 menit, atau klik Trigger).
+## 1. Anggota
+- Akbar Bintang Kusuma
+- Purnama Ramadhansyah
+- Gandung Bisma Alvareza
 
-## Cek per tahap
-    docker compose logs backfill
-    docker compose exec mongo mongosh pid --eval "db.raw.countDocuments({source:'live'})"
-    docker compose logs spark --tail 30
+Kontribusi tiap anggota dicatat apa adanya di `laporan.md`.
 
-## Tes logika tanpa Docker (butuh pandas)
-    python tests/test_logic.py
+## 2. Deskripsi
+26 perangkat simulasi (sensor tanah, stasiun cuaca, katup) pada 6 blok lahan.
+- **Real-time:** Simulator > MQTT > Bridge > Kafka > Spark (window 5 dan 30 menit) > PostgreSQL > Grafana
+- **Historis:** Kafka/backfill > MongoDB > Airflow (Pandas + data quality) > star schema > Grafana
 
-## Reset
-    docker compose down -v
+## 3. Struktur
+```text
+docker-compose.yml
+laporan.md, slides.pdf, naskah-video.md
+refleksi/
+src/app        simulator, bridge, pengarsip raw, dashboard Flask
+src/spark      streaming
+src/airflow    DAG, ETL, neraca air
+src/sql        master data MySQL dan star schema
+src/grafana    datasource dan dashboard otomatis
+src/mosquitto  konfigurasi MQTT
+src/assets     screenshot
+tests/         tes logika
+```
 
-## Keputusan desain
-- 20 perangkat: 12 sensor tanah (6 blok x kedalaman 10 dan 30 cm), 2 cuaca, 6 katup.
-- Live 1 pesan/detik/perangkat. Backfill 7 hari dengan interval 60 detik agar ringan.
-- `rain_mm` diperlakukan sebagai intensitas (mm/jam).
-- 4 data kotor: null, duplikat, di luar rentang, format waktu.
-- Neraca air harian (UTC): defisit = max(0, kemarin + ET0*Kc - hujan - irigasi). Tunda jika hujan >= 2 mm, cooldown 2 hari.
+## 4. Menjalankan dari nol
+Butuh Docker dengan Compose v2 dan internet saat pertama kali.
+
+    git clone https://github.com/MarshallThe3rd/PID-D-09.git
+    cd PID-D-09
+    docker compose up -d --build
+
+`.env` opsional (salin dari `.env.example` untuk mengubah password atau persentase data kotor).
+
+| Layanan | Alamat |
+|---|---|
+| Grafana (tanpa login) | http://localhost:3000 |
+| Airflow (user `admin`) | http://localhost:8088 |
+| Dashboard Flask | http://localhost:5000 |
+
+Password Airflow: `docker compose exec airflow cat standalone_admin_password.txt`
+
+## 5. Pengujian per tahap
+| Tahap | Perintah |
+|---|---|
+| Semua service | `docker compose ps -a` |
+| Backfill | `docker compose logs backfill --tail 10` |
+| Raw MongoDB | `docker compose exec mongo mongosh pid --quiet --eval "db.raw.countDocuments({source:'live'})"` |
+| Streaming | `docker compose logs spark --tail 20` |
+| Warehouse | `docker compose exec warehouse psql -U postgres -d dw -c "select * from dq_report order by day, kind"` |
+| Logika (butuh pandas) | `python tests/test_logic.py` |
+
+Reset total: `docker compose down -v`
+
+`SPEC.md`, `HANDOVER.md`, dan `tickets/` adalah arsip perencanaan; rancangannya berbeda dari sistem akhir.

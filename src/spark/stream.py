@@ -54,13 +54,17 @@ def agg(minutes):
 
 
 def alerts(df, _):
+    # batas per tanaman dari dim_crop (asalnya master data MySQL, dimuat DAG)
     # satu alert per perangkat+parameter per 15 menit (cooldown lewat primary key)
-    save("insert into rt_alert values %s on conflict do nothing", [tuple(r) for r in df.collect()])
+    save("insert into rt_alert select v.* from (values %s) as v(bucket,device_id,param,zone_id,ts,value) "
+         "join dim_crop c on c.zone_id = v.zone_id "
+         "where v.value < c.moisture_min or v.value > c.moisture_max on conflict do nothing",
+         [tuple(r) for r in df.collect()])
 
 
 agg(5)
 agg(30)
-(clean.where("param='moisture_pct' and (value < 15 or value > 45)")
+(clean.where("param='moisture_pct'")
  .select(F.window("ts", "15 minutes").start.alias("bucket"), "device_id", "param", "zone_id", "ts", "value")
  .writeStream.trigger(processingTime="15 seconds").option("checkpointLocation", "/tmp/ck/alert")
  .foreachBatch(alerts).start())

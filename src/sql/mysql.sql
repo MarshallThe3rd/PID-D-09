@@ -13,3 +13,4 @@ insert into devices values
  ('WEATHER-1','weather','LAHAN'),('WEATHER-2','weather','LAHAN'),
  ('VALVE-01','valve','BLOK-1'),('VALVE-02','valve','BLOK-2'),('VALVE-03','valve','BLOK-3'),
  ('VALVE-04','valve','BLOK-4'),('VALVE-05','valve','BLOK-5'),('VALVE-06','valve','BLOK-6');
+insert into devices values ('SOIL-01-60','soil','BLOK-1'),('SOIL-02-60','soil','BLOK-2'),('SOIL-03-60','soil','BLOK-3'),('SOIL-04-60','soil','BLOK-4'),('SOIL-05-60','soil','BLOK-5'),('SOIL-06-60','soil','BLOK-6');

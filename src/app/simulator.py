@@ -34,7 +34,7 @@ def reading(kind, zone, t):
     since_rain = (local.toordinal() % 4) * 24 + h - 14
     if since_rain < 0:
         since_rain += 96
-    moisture = 18 + block + max(14 * math.exp(-since_irr / 40), 12 * math.exp(-since_rain / 40))
+    moisture = 11 + block + max(14 * math.exp(-since_irr / 40), 12 * math.exp(-since_rain / 40))
     return {"moisture_pct": round(moisture + random.gauss(0, .5), 2),
             "soil_temp_c": round(25 + 3 * sun + random.gauss(0, .3), 2)}
 
