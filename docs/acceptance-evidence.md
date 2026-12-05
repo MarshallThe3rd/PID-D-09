@@ -13,12 +13,13 @@ evidence are all pending.
 
 The current M6 worktree contains the SPEC and ticket documents, but no application
 implementation, test suite, service configuration, or dashboard definitions. No
-tests or services were run for this scaffold. The separate known baseline is limited
-to the following: PR #3 at `d953bc0` is open and its T010 foundation suite previously
-reported 23 passing tests; T010 still lacks the T001/T009-dependent telemetry
-generator work. PR #4 is open with a T004 proposal that is not approved. These facts
-do not satisfy any end-to-end criterion below or establish that those tests are
-present in this worktree.
+tests or services were run for this scaffold. Open partial-scope PRs include T010
+timeline foundations (#3), the unapproved T004 proposal (#4), M2 field validation
+and timestamp normalization (#5), M0 proposals/status corrections (#6), M1
+master-data validation (#7), the M3/M4 coverage kernel (#8), the M5 chunk helper
+(#9), and this M6 documentation scaffold (#10). Their isolated tests and documents
+do not satisfy integrated acceptance criteria or establish implementation in this
+worktree.
 
 **Status key:** `PENDING` = no criterion-level passing test or reproducible evidence
 is attached here. A suggested target does not assert that the target exists.
@@ -26,12 +27,14 @@ is attached here. A suggested target does not assert that the target exists.
 ## External assignment inputs
 
 The coordinator confirms the official lecturer rubric exists as `RUBRIK.md`.
-However, `RUBRIK.md` and `TOPIK-3.md` are not present in the checked workspace,
-so TICKET-005's line-by-line rubric audit and rubric-based acceptance evidence
-remain pending source access. No rubric criteria are inferred here. TICKET-006
-has the supplied three-member roster and capability areas; student identifiers
-and explicit availability/confirmation are still pending. Existing ticket
-owners are unchanged.
+However, `RUBRIK.md` and `TOPIK-3.md` are not present in the checked workspace.
+The coordinator identified Downloads as the location of `OUTPUT.md`, but the
+environment has `HOME=/root` and no accessible `/root/Downloads` directory.
+Therefore TICKET-005's line-by-line rubric audit remains pending source access;
+no rubric criteria are inferred here. TICKET-006 has the supplied three-member
+roster and capability areas; student identifiers and explicit
+availability/confirmation are still pending. Existing ticket owners are
+unchanged.
 
 ## 17.1 Assignment-scale and reproducibility
 
