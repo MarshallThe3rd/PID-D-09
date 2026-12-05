@@ -14,7 +14,7 @@ Generate reproducible canonical telemetry for the approved 20-device topology an
 
 - Simulate 12 soil sensors, two weather stations, and six valves at the approved one-second cadence.
 - Implement the fixed `[2026-11-27T00:00:00+07:00, 2026-12-04T00:00:00+07:00)` interval, seed 42, canonical UTC event timestamps, and Asia/Jakarta calendar boundaries.
-- Include approved crop/site/soil/weather/flow dynamics and deterministic message identity.
+- Include the documented deterministic day/night weather cycle, depth-balanced sensors, soil-water response to ETc/rain/actual irrigation, and deterministic message identity.
 - Keep intentionally dirty data injection in TICKET-011.
 
 ## Expected files
@@ -30,6 +30,7 @@ Generate reproducible canonical telemetry for the approved 20-device topology an
 - End-timestamp and local-calendar rules are honored at interval and day boundaries.
 - A small configurable interval supports fast tests without changing default semantics.
 - Generated values respect approved physical limits and the 10 m² dose scale.
+- Day/night patterns are measurable in generated data; soil moisture trends down during ETc demand and recovers after valid rain or actual irrigation without the simulator autonomously opening valves.
 
 ## Testing / validation
 

@@ -1,22 +1,25 @@
 # TICKET-005 and TICKET-006 — Requirements and roster status
 
-> **STATUS RECORD ONLY.** This note does not change owner assignments,
-> dependencies, or SPEC. No ticket is declared complete.
+> **STATUS RECORD.** The project owner authorized self-review and technical
+> implementation decisions on 2026-12-05. This note does not change ticket
+> owners or invent missing team/rubric inputs.
 
 ## TICKET-005 — Official lecturer rubric audit
 
-**Status: REVIEW DRAFT; independent review pending.** The project owner
-provided `RUBRIK.md` and `TOPIK-3.md`. A requirement-to-SPEC mapping and
-discrepancy list is recorded in [`docs/assignment-compliance.md`](../../../docs/assignment-compliance.md).
-The matrix identifies missing W1/W3/W5 checklist inputs, realistic simulator
-patterns and soil-depth mapping that are not explicit in the current SPEC, and
-rubric evidence that remains untested.
+**Status: SELF-REVIEWED; implementation evidence pending.** The project owner
+provided `RUBRIK.md` and `TOPIK-3.md`. Each supplied criterion was checked
+against the source documents and mapped in
+[`docs/assignment-compliance.md`](../../../docs/assignment-compliance.md).
+The W1/W3/W5 item checklist referenced by the rubric is absent from the
+provided README/materials, so progress-item scoring remains unverifiable.
+Realistic simulator behavior and sensor-depth mapping are now documented as
+owner-authorized simulation assumptions in SPEC §18; their implementation
+and test evidence remain pending.
 
-**Remaining work:** a second team member must compare the matrix against the
-source files, and the project owner/team must approve any proposed SPEC or
-ticket changes. The supplied files do not include the W1/W3/W5 milestone
-checklist referenced by the rubric. No new grading requirement is silently
-added to SPEC or treated as implemented.
+**Remaining work:** do not claim milestone scoring until the missing checklist
+is supplied. No unprovided grading requirement, numeric demo duration, or
+lecturer approval is inferred. Implementation status is tracked separately
+from this requirements review.
 
 ## TICKET-006 — Student identifiers and member confirmation outstanding
 
@@ -40,10 +43,9 @@ and assignments.
 ## Scope and references
 
 This note records current review and roster inputs for TICKET-005 and
-TICKET-006. It does not change `tickets/README.md` owner or dependency content.
-TICKET-004 remains outside scope; its existing proposal in PR #4 is neither
-duplicated nor modified.
+TICKET-006. It does not change `tickets/README.md` owner assignments. The
+event-time decision is now recorded by TICKET-004 and SPEC §18.
 
 - [TICKET-005](../../TICKET-005.md)
 - [TICKET-006](../../TICKET-006.md)
-- [SPEC.md](../../../SPEC.md), §18, open decisions 5 and 6.
+- [SPEC.md](../../../SPEC.md), §18, external rubric and roster inputs.

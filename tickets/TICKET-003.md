@@ -1,6 +1,6 @@
 # TICKET-003 — Verify FAO-56 calculation contract
 
-- **Status:** Proposed; research/decision work
+- **Status:** Decision recorded for implementation under project-owner authorization (2026-12-05)
 - **Milestone:** M0 — Decisions
 - **Primary Owner:** Purnama Ramadhansyah
 - **Related requirements:** SPEC §§4.2–4.3, 10; Open Decision 3
@@ -8,14 +8,14 @@
 
 ## Objective
 
-Resolve the exact FAO-56 hourly and daily ET₀ formulas and the conversions from available station telemetry before implementation.
+Record the FAO-56 hourly and daily ET₀ formulas and conversions from available station telemetry before production implementation.
 
 ## Scope and boundaries
 
-- Consult authoritative FAO-56 material and identify applicable hourly and daily Penman–Monteith methods.
+- Use FAO-56 Penman–Monteith Eq. 53 for hourly provisional ET₀ and Eq. 6 for daily finalized ET₀, as specified in `docs/et0-method.md`.
 - Specify radiation integration, saturation/actual vapor pressure, net radiation, pressure from 500 m elevation, wind-height treatment, time boundaries, and missing-input behavior.
 - Produce small hand-checkable test vectors with units and source citations.
-- For each hourly and daily method, include numeric input vectors, expected ET₀ results, calculation steps, and an explicitly justified numerical tolerance. Obtain team approval for the vectors and tolerances; do not assume an unstated tolerance.
+- For each method, include numeric input vectors, expected ET₀ results, calculation steps, and explicit tolerances that account for published intermediate rounding.
 - Do not substitute ET₀ for ETc; crop Kc remains governed by SPEC.
 
 ## Expected files
@@ -34,10 +34,10 @@ Resolve the exact FAO-56 hourly and daily ET₀ formulas and the conversions fro
 ## Testing / validation
 
 - Independently verify equation transcription, units, and reference test values.
-- A second reviewer checks that hourly accumulation is not copied as the daily final value.
+- Tests establish that hourly accumulation is not copied as the daily final value.
 
 ## Definition of Done
 
-- The team approves the calculation contract and test vectors.
+- Project owner authorized the calculation contract and vectors for implementation on 2026-12-05; unit tests must reproduce them.
 - SPEC and `docs/et0-method.md` record the approved vectors and tolerances before TICKET-015 starts; TICKET-015 is not independently testable until they are complete.
 - No production ET₀ code is written.
