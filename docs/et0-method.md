@@ -150,10 +150,25 @@ The result is in mm/hour.
 
 Candidate project boundary:
 
-- Group event-time records by complete `Asia/Jakarta` local hour, `[HH:00, HH:59:59]`.
-- The local day is `[00:00, 24:00)` in `Asia/Jakarta`.
-- Timestamp conversion occurs before local aggregation.
-- Complete only after the half-open hour/day boundary closes.
+- Convert each event timestamp to `Asia/Jakarta` before assigning an interval.
+- A one-second message at timestamp `t` represents `(t - 1 second, t]`.
+- Assign the interval to the local hour of its end timestamp `t`.
+- For example, the complete 14:00–15:00 hour contains timestamps
+  `t in (14:00:00, 15:00:00]`, comprising exactly 3,600 distinct 1-second
+  intervals. Timestamp `14:00:00` belongs to the 13:00–14:00 hour.
+- Assign a complete local day `D` to end timestamps
+  `t in (D 00:00:00, (D + 1) 00:00:00]`, comprising exactly 86,400 distinct
+  1-second intervals. Timestamp `(D + 1) 00:00:00` represents the final
+  interval ending at midnight and belongs to day `D`, not to day `D + 1`.
+- Hourly and daily windows close only after their final interval timestamp
+  has elapsed. No neighboring interval may be extended into a missing interval.
+- At a configured cadence different from 1 second, use
+  `interval_duration_seconds` to form `(t - duration, t]`, while the project
+  cadence defaults and expected counts above remain 3,600/hour and
+  86,400/day.
+
+These rules implement the half-open interval convention in SPEC §5.2 and avoid
+assigning a boundary timestamp to both adjacent hours or days.
 
 The station longitude and IANA-to-solar-time mapping are unresolved. Candidate
 hourly solar configuration needs:
@@ -182,7 +197,8 @@ quarantined, stale, and beyond-watermark intervals do not count as valid.
 Candidate status precedence:
 
 1. `INVALID_REQUIRED_INPUTS` if a required physical input is invalid under
-   SPEC hard bounds or a required derived value cannot be formed.
+   SPEC hard bounds, is missing/has no valid-derived value, or a required
+   derived value cannot be formed.
 2. `INCOMPLETE_COVERAGE` if all required inputs are physically valid but at least
    one variable is below 90% coverage.
 3. No numeric ET0 value and no fallback.
@@ -246,7 +262,9 @@ Independent results:
 | Rn, G | 1.74921340, 0.174921340 MJ m^-2 hour^-1 |
 | **ET0** | **0.626923979 mm/hour** |
 
-FAO publishes 0.63 mm/hour. Candidate tolerance: **±0.01 mm/hour**.
+FAO publishes 0.63 mm/hour. The independent result is retained as
+`0.626924 mm/hour` for six-decimal display and `0.626923979 mm/hour` for
+unrounded numerical comparison. Candidate tolerance: **±0.01 mm/hour**.
 
 ### Hourly night vector
 
@@ -266,9 +284,11 @@ Independent results:
 | Rn, G | -0.100328274, -0.050164137 MJ m^-2 hour^-1 |
 | **ET0** | **0.004343702 mm/hour** |
 
-FAO publishes 0.00 after display rounding. Candidate tolerance:
-**±0.01 mm/hour**, applied to the unrounded value. Negative net radiation is
-not silently clamped unless the team later approves a separate rule.
+FAO publishes 0.00 after display rounding. The independent result is retained
+as `0.004344 mm/hour` for six-decimal display and `0.004343702 mm/hour` for
+unrounded numerical comparison. Candidate tolerance: **±0.01 mm/hour**,
+applied to the unrounded value. Negative net radiation is not silently clamped
+unless the team later approves a separate rule.
 
 ## 8. Status and no-fallback vectors
 
@@ -279,11 +299,15 @@ not silently clamped unless the team later approves a separate rule.
 | Day exactly at threshold | 77,760/86,400 for every required input | Qualify final daily ET0 | Formula result permitted |
 | Day one interval below | 77,759/86,400 for one required input | `INCOMPLETE_COVERAGE` | No numeric fallback |
 | One physically invalid required field | Independent of coverage count | `INVALID_REQUIRED_INPUTS` | No numeric fallback |
-| Missing required variable | Variable has no valid-derived value | `INVALID_REQUIRED_INPUTS` or approved incomplete-status policy | No zero or interpolated value |
-| Nighthour | Valid inputs; RA=0 and approved nighttime ratio | Calculate formula or unresolved ratio first | No fallback before ratio is approved |
+| Missing required variable | Variable has no valid-derived value | `INVALID_REQUIRED_INPUTS` | No zero or interpolated value |
+| Night hour | Valid inputs, but approved nighttime radiation ratio is unresolved | `INVALID_REQUIRED_INPUTS` (candidate precedence) | No fallback before the ratio is approved |
 
 An implementation must not emit a plausible ET0 for any row above marked as
 having no numeric fallback.
+
+The final status strings and treatment of the unresolved nighttime ratio remain
+pending team approval. DR-16 is therefore still OPEN; the rules above are
+proposals, not an approved implementation decision.
 
 ## 9. Open DR-16 decisions
 

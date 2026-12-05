@@ -131,15 +131,19 @@ FAO Example 19 supplies both a night and a daylight hour. The `14:00–15:00` ve
 | `Ra` | Eq. 28 for this hour | `3.54334 MJ/m²/hour` |
 | `P`, `γ` | Eqs. 7–8 at 8 m | `101.2055 kPa`, `0.0673016 kPa/°C` |
 | `Δ`, `e°`, `ea` | Eqs. 11, 13, 54 | `0.358203 kPa/°C`, `6.62476 kPa`, `3.44487 kPa` |
-| `Rso`, `Rns`, `Rnl` | Eqs. 37–39; `Rs/Rso=0.92172` | `2.65807`, `1.88650`, `0.137281 MJ/m²/hour` |
-| `Rn`, `G` | Eqs. 40, 45 | `1.74922`, `0.174922 MJ/m²/hour` |
-| **ET₀** | Eq. 53 | **`0.626925 mm/hour`** |
+| `Rso`, `Rns`, `Rnl` | Eqs. 37–39; `Rs/Rso=0.92172` | `2.65806828`, `1.88650000`, `0.137286602 MJ/m²/hour` |
+| `Rn`, `G` | Eqs. 40, 45 | `1.74921340`, `0.174921340 MJ/m²/hour` |
+| **ET₀** | Eq. 53 | **`0.626923979 mm/hour`** |
 
-FAO reports `0.63 mm/hour`. A candidate tolerance of **±0.01 mm/hour** is consistent with the source’s two-decimal hourly output and rounded intermediates. [FAO-56, Ch. 4, Example 19](https://www.fao.org/4/X0490E/x0490e08.htm)
+FAO reports `0.63 mm/hour`. The independent unrounded result is
+`0.626923979 mm/hour`; for six-decimal display it is `0.626924 mm/hour`.
+This is distinct from the FAO source's one/two-decimal presentation.
+A candidate tolerance of **±0.01 mm/hour** is consistent with the source’s
+two-decimal hourly output and rounded intermediates. [FAO-56, Ch. 4, Example 19](https://www.fao.org/4/X0490E/x0490e08.htm)
 
 **Night inputs:** `Thr=28°C`, `RHhr=90%`, `u2=1.9 m/s`, `z=8 m`, and nighttime cloudiness ratio `Rs/Rso=0.8` (the FAO example’s assumed ratio); `Ra=Rs=Rso=0` for the nighttime hour.
 
-The independent calculation gives `e°=3.77993 kPa`, `ea=3.40194 kPa`, `Δ=0.220080 kPa/°C`, `Rnl=0.100324`, `Rn=−0.100324`, `G=0.5Rn=−0.0501621 MJ/m²/hour`, and **ET₀=`0.004344 mm/hour`**, which rounds to FAO’s `0.00 mm/hour`. Use the same candidate **±0.01 mm/hour** tolerance, and compare the unrounded value before display rounding. Do not silently clamp negative equation results unless a separate, approved rule specifies that behavior. [FAO-56, Ch. 3, Eqs. 39–40, 46; Ch. 4, Eqs. 53–54 and Example 19](https://www.fao.org/4/X0490E/x0490e07.htm) · [FAO-56, Ch. 4](https://www.fao.org/4/X0490E/x0490e08.htm)
+The independent calculation gives `e°=3.77993036 kPa`, `ea=3.40193733 kPa`, `Δ=0.220080342 kPa/°C`, `Rnl=0.100328274`, `Rn=−0.100328274`, `G=0.5Rn=−0.050164137 MJ/m²/hour`, and **unrounded ET₀=`0.004343702 mm/hour`**. It is displayed as `0.004344 mm/hour` at six decimal places or `0.00 mm/hour` by FAO's source rounding. Use the same candidate **±0.01 mm/hour** tolerance, and compare the unrounded value before display rounding. Do not silently clamp negative equation results unless a separate, approved rule specifies that behavior. [FAO-56, Ch. 3, Eqs. 39–40, 46; Ch. 4, Eqs. 53–54 and Example 19](https://www.fao.org/4/X0490E/x0490e07.htm) · [FAO-56, Ch. 4](https://www.fao.org/4/X0490E/x0490e08.htm)
 
 ## 5. Missing-input and coverage policy: FAO rule vs project proposal
 
