@@ -1,10 +1,11 @@
 # FAO-56 ET0 Calculation Contract
 
-**Status:** Research proposal for team review; **DR-16 remains OPEN**.
+**Status:** Coordinated project contract; verification and team approval of
+TICKET-003 remain outstanding, and **DR-16 remains OPEN**.
 
-This document defines a candidate calculation contract for TICKET-003. It does
-not approve implementation, change SPEC.md, or authorize production code.
-TICKET-015 must not begin until the team resolves every open item below.
+This document records the FAO-56 decisions selected by the project coordinator.
+It does not approve implementation or mark TICKET-003 complete. TICKET-015 must
+not begin until the acceptance criteria and test vectors are reviewed.
 
 ## 1. Scope and result distinction
 
@@ -34,9 +35,33 @@ An hourly sum must never be used as the daily final value.
 - FAO-56 Chapter 4, Eqs. 6 and 53–54 and worked Examples 18–19:
   https://www.fao.org/4/X0490E/x0490e08.htm
 
-FAO-56 is authoritative for the PM equations. The project choices for telemetry
-sampling, coverage, station longitude, daily humidity aggregation, and missing
-data handling are not FAO-56 prescriptions.
+FAO-56 is authoritative for the PM equations. The items below marked "project
+decision" are operational choices for this simulator, not claims that FAO-56
+prescribes one telemetry aggregation or configuration.
+
+## 2.1 Project decisions versus configuration
+
+Project-decided items:
+
+- Daily humidity is operationally aggregated as 1 Hz daily `RHmean`.
+- Hourly humidity is the arithmetic mean of valid hourly samples.
+- `solar_wm2` is an interval-mean W/m² observation.
+- Event timestamps remain UTC and local grouping uses `Asia/Jakarta`.
+- The timezone-centre longitude is `Lz=105°E` (`255°W` in FAO convention).
+- Nighttime `Rs/Rso` is carried from a valid daytime period 2–3 hours before
+  sunset; missing carry-forward data fails the night-hour calculation.
+- Missing/invalid inputs are never estimated or zero-filled.
+- The 90% coverage threshold and status precedence are retained.
+- Daily and hourly values use their respective FAO-56 equations independently.
+
+Configuration/override items:
+
+- `Lm` is mandatory station configuration. The demo default is `112.63°E`,
+  or `247.37°W` in FAO degrees-west convention. It may be overridden per station.
+- The default longitude is a simulation configuration, not a real-station
+  measurement or claim that the station is physically at that coordinate.
+- The selected nighttime ratio, when available, is carried forward by project
+  policy; its valid reference period is configuration-verifiable.
 
 ## 3. Site constants
 
@@ -88,26 +113,24 @@ ET0 = [0.408 * Delta * (Rn - G)
 
 The result is in mm/day.
 
-### Candidate telemetry mappings
+### Project telemetry mappings
 
 1. `Tmax` and `Tmin`: maximum/minimum valid 1 Hz temperature in the local day.
    `Tmean` is `(Tmax + Tmin)/2`, not the mean of all one-second values.
-2. Humidity:
-   - Preferred candidate is daily `RHmax` and `RHmin`, followed by Eq. 17:
-     `ea = [e0(Tmin)*RHmax/100 + e0(Tmax)*RHmin/100]/2`.
-   - Eq. 19 with `ea = es*RHmean/100` is less preferred and may be used only
-     if RHmean is explicitly defined as FAO mean relative humidity, not merely
-     an arithmetic average of one-second samples.
-   - Directly treating a time-weighted 1 Hz humidity average as FAO RHmean is
-     not currently approved.
-3. Wind: arithmetic mean of valid, deduplicated, 2 m interval wind observations.
-4. Solar: candidate integration of interval-mean `solar_wm2`:
+2. Daily humidity: calculate arithmetic/time-weighted `RHmean` from valid,
+   deduplicated 1 Hz `humidity_pct` samples for the local day. This
+   project-defined daily RHmean is used in FAO-56 Eq. 19:
+   `ea = es × RHmean / 100`.
+   This is an operational definition for the 1 Hz simulator telemetry; it is
+   not a claim that FAO-56 defines RHmean as the mean of all sub-daily samples.
+3. Wind: arithmetic mean of valid, deduplicated 2 m interval wind observations.
+4. Solar: integrate each interval-mean `solar_wm2` reading:
    `Rs[MJ/m2] += solar_wm2 * interval_duration_seconds / 1,000,000`.
-5. Net radiation: candidate calculated `Rn = Rns - Rnl` as FAO Eqs. 37–40.
+5. Net radiation: calculate `Rn = Rns - Rnl` as FAO Eqs. 37–40.
    This is because the station supplies solar radiation, not directly `Rn`.
 
-This solar integration assumes each reading is an interval mean. If readings
-are instantaneous, the project needs another approved resampling method.
+The interval-mean solar assumption is explicit simulator configuration. It
+must not be interpreted as a claim about a real instrument's response.
 
 ## 5. Hourly provisional FAO-56 procedure
 
@@ -134,17 +157,20 @@ ET0 = [0.408 * Delta * (Rn - G)
 
 The result is in mm/hour.
 
-### Candidate telemetry and radiation mapping
+### Project telemetry and radiation mapping
 
 1. `Thr`, `RHhr`, and `u2`: arithmetic means of valid, deduplicated one-second
-   interval observations in the local hour.
+   interval observations in the local hour. `RHhr` is the arithmetic mean of
+   valid hourly humidity samples, and `ea` uses Eq. 54:
+   `ea = e0(Thr) × RHhr / 100`.
 2. `Rs`: sum valid interval-average solar readings in MJ m^-2 hour^-1.
 3. If `Rn` is derived, use FAO hourly extraterrestrial-radiation equations,
    solar-time correction, `Rns = 0.77 Rs`, and Eq. 39 for `Rnl`.
 4. Use `G = 0.1 Rn` in daylight and `G = 0.5 Rn` at night.
-5. Nighttime `Rs/Rso` is a separate unresolved choice. FAO permits carrying
-   forward a recent ratio or climate-class approximations. No approximation is
-   approved for this project.
+5. At nighttime, carry forward a valid `Rs/Rso` value from a daylight period
+   approximately 2–3 hours before sunset. If no valid daytime reference ratio
+   is available, mark the night hour `INVALID_REQUIRED_INPUTS` and emit no ET0.
+   The project does not use climate-class approximations as a numeric fallback.
 
 ### Hour and day boundaries
 
@@ -170,17 +196,15 @@ Candidate project boundary:
 These rules implement the half-open interval convention in SPEC §5.2 and avoid
 assigning a boundary timestamp to both adjacent hours or days.
 
-The station longitude and IANA-to-solar-time mapping are unresolved. Candidate
-hourly solar configuration needs:
+Project solar-time decisions:
 
-- explicit station longitude `Lm` in FAO degrees-west convention;
-- timezone-centre longitude `Lz`;
-- standard UTC-to-`Asia/Jakarta` clock conversion;
-- explicit missing/repeated-hour behavior.
-
-Using 105 degrees east as the UTC+7 central meridian is only a timezone-candidate
-(255 degrees in FAO degrees-west convention); it must not be combined with an
-unapproved station longitude.
+- Preserve event timestamps in UTC and convert to `Asia/Jakarta` only for
+  local-hour/day grouping.
+- Use timezone-centre longitude `Lz=105°E`, represented as `255°W` in FAO
+  degrees-west convention.
+- `Lm` is mandatory per-station configuration. The simulation default is
+  `112.63°E`, represented as `247.37°W` in FAO convention, and may be overridden.
+- This default is an explicit demo configuration, not a real-site measurement.
 
 ## 6. Coverage and missing inputs
 
@@ -194,7 +218,7 @@ The SPEC already defines 90% valid/deduplicated interval coverage:
 Coverage is independent for each required input. Duplicates, missing, invalid,
 quarantined, stale, and beyond-watermark intervals do not count as valid.
 
-Candidate status precedence:
+Project status precedence:
 
 1. `INVALID_REQUIRED_INPUTS` if a required physical input is invalid under
    SPEC hard bounds, is missing/has no valid-derived value, or a required
@@ -203,16 +227,17 @@ Candidate status precedence:
    one variable is below 90% coverage.
 3. No numeric ET0 value and no fallback.
 
-Missing weather must not be filled with zero. Missing-data estimation methods
-in FAO-56 are not enabled by this project contract unless separately approved.
-If estimation is enabled later, preserve observed, derived, estimated, and
-unavailable provenance and give the period a visible estimation status.
+Missing weather must not be filled with zero, interpolated, or estimated.
+The project uses no FAO missing-data estimation fallback. Missing/invalid
+required inputs are explicitly preserved as DQ gaps and cause the failure
+statuses defined below.
 
 ## 7. Reference vectors
 
-These values are independently checked but **not yet team-approved**.
-Acceptable tolerances below are candidate reproducibility thresholds, not
-FAO-56 tolerances or agronomic accuracy claims.
+These values are independently checked. Project acceptance tolerances below
+compare unrounded values and are reproducibility thresholds, not FAO-56
+tolerances or agronomic accuracy claims. Displayed values use at most six
+decimal places.
 
 ### Daily vector: FAO-56 Example 18
 
@@ -238,7 +263,8 @@ Independent results:
 | Rn | 13.2831852 MJ m^-2 day^-1 |
 | **ET0** | **3.88025945 mm/day** |
 
-FAO publishes 3.88 mm/day. Candidate tolerance: **±0.02 mm/day**.
+FAO publishes 3.88 mm/day. Project tolerance: **±0.02 mm/day**, compared using
+the unrounded result `3.88025945 mm/day`; display at no more than six decimals.
 
 ### Hourly daylight vector: FAO-56 Example 19
 
@@ -264,7 +290,7 @@ Independent results:
 
 FAO publishes 0.63 mm/hour. The independent result is retained as
 `0.626924 mm/hour` for six-decimal display and `0.626923979 mm/hour` for
-unrounded numerical comparison. Candidate tolerance: **±0.01 mm/hour**.
+unrounded numerical comparison. Project tolerance: **±0.01 mm/hour**.
 
 ### Hourly night vector
 
@@ -286,7 +312,7 @@ Independent results:
 
 FAO publishes 0.00 after display rounding. The independent result is retained
 as `0.004344 mm/hour` for six-decimal display and `0.004343702 mm/hour` for
-unrounded numerical comparison. Candidate tolerance: **±0.01 mm/hour**,
+unrounded numerical comparison. Project tolerance: **±0.01 mm/hour**,
 applied to the unrounded value. Negative net radiation is not silently clamped
 unless the team later approves a separate rule.
 
@@ -300,26 +326,28 @@ unless the team later approves a separate rule.
 | Day one interval below | 77,759/86,400 for one required input | `INCOMPLETE_COVERAGE` | No numeric fallback |
 | One physically invalid required field | Independent of coverage count | `INVALID_REQUIRED_INPUTS` | No numeric fallback |
 | Missing required variable | Variable has no valid-derived value | `INVALID_REQUIRED_INPUTS` | No zero or interpolated value |
-| Night hour | Valid inputs, but approved nighttime radiation ratio is unresolved | `INVALID_REQUIRED_INPUTS` (candidate precedence) | No fallback before the ratio is approved |
+| Night hour | No valid daytime carry-forward ratio from 2–3 hours before sunset | `INVALID_REQUIRED_INPUTS` | No numeric fallback |
 
 An implementation must not emit a plausible ET0 for any row above marked as
 having no numeric fallback.
 
-The final status strings and treatment of the unresolved nighttime ratio remain
-pending team approval. DR-16 is therefore still OPEN; the rules above are
-proposals, not an approved implementation decision.
+The coordinator decisions above close the contract points for DR-16. DR-16
+still remains OPEN until the team completes acceptance review and explicitly
+approves the ticket and vectors. TICKET-003 is not complete merely because this
+documentation has been updated.
 
-## 9. Open DR-16 decisions
+## 9. Remaining review and approval gates
 
-The team must explicitly approve:
+The following are already decided for project contract purposes; they still
+require acceptance review:
 
-1. station longitude and timezone-centre/solar-time configuration;
-2. interval semantics for `solar_wm2` and radiation integration;
-3. daily humidity mapping to Eq. 17 or Eq. 19;
-4. hourly/nighttime radiation ratio and soil-heat policy;
-5. whether FAO missing-data estimation is enabled and, if so, for which variables;
-6. exact invalid-versus-incomplete precedence and reason fields;
-7. output rounding and the two candidate tolerances;
-8. `SPEC.md`/contract registration and DR-16 approval after team review.
+1. confirm the daily/hourly humidity definitions and Eq. 19/Eq. 54 transcription;
+2. confirm interval-mean solar integration and unit conversion;
+3. confirm `Lm` override behavior and the demo default without treating it as
+   a real-world measurement;
+4. confirm nighttime carry-forward behavior and failure status;
+5. confirm missing/invalid precedence and no-fallback behavior;
+6. confirm unrounded test comparison and display/tolerance rules;
+7. approve synchronized `SPEC.md` contract text and DR-16 status.
 
-Until then, DR-16 stays open and TICKET-015 remains blocked.
+Until team approval, DR-16 remains OPEN and TICKET-015 remains blocked.
