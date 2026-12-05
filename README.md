@@ -12,7 +12,7 @@
 Kontribusi tiap anggota dicatat apa adanya di `laporan.md`.
 
 ## 2. Deskripsi
-20 perangkat simulasi (sensor tanah, stasiun cuaca, katup) pada 6 blok lahan.
+26 perangkat simulasi (sensor tanah, stasiun cuaca, katup) pada 6 blok lahan.
 - **Real-time:** Simulator > MQTT > Bridge > Kafka > Spark (window 5 dan 30 menit) > PostgreSQL > Grafana
 - **Historis:** Kafka/backfill > MongoDB > Airflow (Pandas + data quality) > star schema > Grafana
 
@@ -59,3 +59,5 @@ Password Airflow: `docker compose exec airflow cat standalone_admin_password.txt
 | Logika (butuh pandas) | `python tests/test_logic.py` |
 
 Reset total: `docker compose down -v`
+
+`SPEC.md`, `HANDOVER.md`, dan `tickets/` adalah arsip perencanaan; rancangannya berbeda dari sistem akhir.
