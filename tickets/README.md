@@ -45,7 +45,7 @@ This register records the decisions updated by this synchronization; all other d
 | TICKET-024 | M6 — Integration | Verify end-to-end acceptance and reproducibility | 007–023, 005 | Akbar Bintang Kusuma |
 | TICKET-025 | M6 — Delivery | Complete project documentation and final evidence | 006, 024 | Gandung Bisma Alvareza |
 
-`TICKET-006` is blocked until team information is supplied, but it is not on the technical critical path. TICKET-001–006 cover the six original SPEC open decisions; implementation tickets that depend on them must not bypass those decisions.
+The three TICKET-006 member names and capability areas have been supplied. Student identifiers and explicit availability/confirmation remain outstanding; TICKET-006 is not on the technical critical path. TICKET-001–006 cover the six original SPEC open decisions; implementation tickets that depend on them must not bypass those decisions.
 
 ## SPEC traceability
 
@@ -72,7 +72,7 @@ This register records the decisions updated by this synchronization; all other d
 
 ## Milestones and implementation order
 
-1. **M0 — Decisions and team setup:** resolve the SPEC's telemetry/identity, stack, FAO-56, and event-time open decisions; verify the lecturer's rubric. Collect team information when available.
+1. **M0 — Decisions and team setup:** resolve the SPEC's telemetry/identity, stack, FAO-56, and event-time open decisions; audit the lecturer rubric from the supplied course materials when its source files are available in the workspace. Collect the remaining student identifiers and explicit member confirmations.
 2. **M1 — Foundation:** provision the local services, persistent storage, database initialization, and versioned master configuration.
 3. **M2 — Simulator and ingress:** produce deterministic device telemetry and DQ variants, then demonstrate MQTT QoS 1 → bridge → Kafka.
 4. **M3 — Streaming and ET:** establish event-time correctness, raw persistence, window KPIs, alerts, and independently validated provisional/final ET₀ calculations.
@@ -95,7 +95,7 @@ In parallel after their prerequisites:
 - TICKET-020 can proceed in parallel with the stream and water-model work after its dependencies.
 - TICKET-016 and TICKET-018 both require the approved irrigation-event contract before either implementation begins; neither implementation blocks the other. TICKET-018 produces measured events and TICKET-016 consumes them. TICKET-017 gates only TICKET-018's end-to-end recommendation integration.
 - TICKET-023 waits for TICKET-022 so reconciled and superseded results are available to its historical panels.
-- TICKET-006 can proceed when the roster is known without blocking technical work.
+- TICKET-006 can collect the remaining identifiers and confirmations without blocking technical work; preserve approved ticket ownership.
 
 ## Primary owner assignment summary
 
@@ -114,7 +114,7 @@ TICKET-001–006, 024, and 025 require team-wide review or coordination. Use fea
 - **Water-balance reconciliation:** daily final ET₀ replaces provisional accumulation through a versioned recomputation. Model state, sensor correction, actual delivery, and configuration versions must not be silently mixed.
 - **Seven-day backfill:** the default dataset contains about 12.1M logical messages. Bulk import, indexed pagination, 10,000-record Pandas chunks, resumable checkpoints, and idempotent upserts must be tested without loading the complete dataset into memory.
 - **Mongo event-time retention:** the 30-day horizon uses an explicit simulated event-time cutoff. Historical backfill/replay behavior and the physical cleanup mechanism must be tested; native MongoDB TTL is not presumed to implement simulated event time.
-- **Open lecturer rubric:** additional mandatory grading constraints may affect scope; TICKET-005 is a release-scope gate.
+- **Rubric source access:** the coordinator confirms `RUBRIK.md` exists in the course materials, but `RUBRIK.md` and `TOPIK-3.md` are not present in the current workspace; TICKET-005 remains a release-scope gate until audited.
 - **Resource limits:** the full local stack may exceed lecturer-machine resources. Validate the composed system and backfill on a representative machine before final delivery.
 
 ## Approval gate
