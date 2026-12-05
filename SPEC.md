@@ -390,7 +390,21 @@ The site latitude/elevation and configured station-to-zone mapping are in §4. D
 - Publish an official daily result only if overall and required-variable coverage rules pass.
 - Otherwise mark the station/day `INCOMPLETE_COVERAGE` or `INVALID_REQUIRED_INPUTS` and do not publish a finalized ET₀ value.
 - Late-data reconciliation may publish a versioned correction with coverage, inputs, reason, execution time, and configuration version. Preserve previous results.
-- Exact formula details and meteorological transformations are unresolved pending source verification (§18).
+- The project FAO-56 contract is selected in DR-16 and summarized in
+  `docs/et0-method.md`: daily RHmean uses valid, deduplicated 1 Hz humidity
+  with Eq. 19; hourly RHhr uses arithmetic mean humidity with Eq. 54;
+  `solar_wm2` is interval-mean and is integrated in MJ/m²; nighttime `Rs/Rso`
+  carries forward a valid ratio from daylight 2–3 hours before sunset or marks
+  the hour `INVALID_REQUIRED_INPUTS`; 90% coverage is required independently
+  per input; invalid/missing/unclear inputs take precedence and never emit a
+  numeric fallback. Daily final ET₀ remains independently calculated with Eq. 6.
+- Hourly station solar-time configuration uses UTC event time, `Asia/Jakarta`
+  grouping, timezone-centre `Lz=105°E` (`255°W` FAO convention), and mandatory
+  station `Lm` (demo default `112.63°E`, `247.37°W`, overrideable). The demo
+  longitude is simulation configuration, not a real-station measurement.
+- Project acceptance tolerances are ±0.02 mm/day and ±0.01 mm/hour, compared
+  using unrounded values with at most six display decimals. DR-16 remains
+  OPEN until team acceptance review and approval.
 
 ### 10.4 Crop ET
 
@@ -711,7 +725,7 @@ These six items were explicitly left unresolved during GRILL. This SPEC does not
 
 1. **Exact schemas and identity:** JSON envelope and per-device payload shape; device ID naming; weather-station `zone_id` representation for its three assigned zones; exact stable `message_id` algorithm/identity inputs; and explicit representation-indicator fields.
 2. **Concrete local stack choices:** service/library versions; custom Python bridge versus a connector; Kafka broker mode, partition count, and Kafka retention; and concrete quarantine/reconciliation implementation details. Mongo raw retention is separately confirmed as 30 days.
-3. **FAO-56 implementation verification:** authoritative formula variants and exact hourly/daily input transformations, including solar-energy integration, vapor pressure, net radiation, and required-input coverage calculations.
+3. **FAO-56 implementation verification:** the core hourly/daily contract for DR-16 is selected by the coordinator and recorded in `docs/et0-method.md`, including Eq. 6/53–54, daily/hourly humidity aggregation, solar interval integration, station solar-time configuration, nighttime radiation carry-forward, coverage/status precedence, and reference-vector tolerances. The remaining work is acceptance review and explicit team approval; DR-16 is still OPEN and TICKET-003 is not complete by documentation alone.
 4. **Event-time tie-breaking/reconciliation:** deterministic order when rain, hourly ETc, irrigation, soil correction, and configuration-version boundaries coincide; exact finalization and remaining version-reconciliation behavior. Approved DR-11 and DR-14 resolve full-history delivery-correction replay and pending-recommendation revalidation as specified in §§11.4 and 12.2; other event-time decisions remain open.
 5. **Lecturer grading materials:** the complete official assignment specification/rubric was not provided beyond the requirements in the pasted prompt; confirm whether additional mandatory grading constraints exist.
 6. **Team allocation:** names, student identifiers, and capabilities for assigning the three members' future ticket responsibilities are not available.

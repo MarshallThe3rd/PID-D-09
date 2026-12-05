@@ -13,7 +13,7 @@ This register records the decisions updated by this synchronization; all other d
 | DR-11 | Full-history correction replay | **APPROVED** | User approved deterministic replay from the configured initial simulation state through the current endpoint, with recomputed water balance, soil-corrected deficit, and trigger state, immutable operational history, no retroactive operational events, and atomic bundle publication. |
 | DR-14 | Pending recommendation revalidation | **APPROVED** | User approved revalidation against the committed reconciliation bundle; cancel ineligible or dose-invalid pending recommendations as `SUPERSEDED_BY_RECONCILIATION`, otherwise retain the recommendation ID and original 60-second deadline and record revalidation. |
 | DR-15 | Spark–Kafka stack and compatibility | **OPEN** | Verification and user approval remain outstanding. |
-| DR-16 | FAO-56 inputs, formulas, vectors, and tolerances | **OPEN** | Verification and user approval remain outstanding. |
+| DR-16 | FAO-56 inputs, formulas, vectors, and tolerances | **OPEN** | The coordinator selected the project contract; acceptance review and explicit team approval remain outstanding. |
 
 ## Ticket index and dependencies
 
