@@ -145,7 +145,7 @@ Simulator menyisipkan empat jenis data kotor. ETL mendeteksi anomali dan menerap
 Jumlah data yang disisipkan dan tertangkap dicatat di `dq_report`. Angka yang sama menunjukkan bahwa, pada data simulasi ini, penanda dari simulator cocok dengan jumlah baris yang ditolak atau dinormalisasi oleh ETL. Hasil ini menguji alur pemrosesan, bukan membuktikan akurasi pada data lapangan.
 
 <!--DQ-->
-Diambil 06-12-2026 11:22 WIB. Hari berjalan dapat sedikit selisih karena data masih masuk.
+Diambil 06-12-2026 11:29 WIB. Hari berjalan dapat sedikit selisih karena data masih masuk.
 
 | jenis | disisipkan | tertangkap |
 |---|---|---|
@@ -155,6 +155,8 @@ Diambil 06-12-2026 11:22 WIB. Hari berjalan dapat sedikit selisih karena data ma
 | range | 8937 | 8927 |
 | time | 22112 | 22080 |
 <!--/DQ-->
+
+Pada data backfill, jumlah yang tertangkap sama persis dengan yang disisipkan. Pada data live ada selisih kecil, kemungkinan karena pesan yang diputar ulang atau belum diproses saat layanan dihidupkan ulang; penyebab pastinya belum diverifikasi.
 
 ## 7. Perhitungan neraca air dan rekomendasi
 ET0 dihitung dengan metode Hargreaves dari suhu minimum dan maksimum harian serta radiasi ekstraterestrial. Suhu harian diestimasi dari persentil data suhu udara; inputnya berasal dari simulator.
@@ -189,7 +191,7 @@ Contoh rekomendasi:
 Temuan berikut dihitung dari warehouse. Nilainya merupakan cuplikan pada waktu pengisian laporan dan membantu membandingkan pola antarzona; temuan ini bukan pengukuran kebutuhan air yang tervalidasi di lapangan.
 
 <!--TEMUAN-->
-Diambil 06-12-2026 11:22 WIB dari warehouse.
+Diambil 06-12-2026 11:29 WIB dari warehouse.
 
 ### 8.1 Air irigasi tidak merata antar blok
 BLOK-4 menerima air terbanyak (5474 L), BLOK-2 paling sedikit (3490 L).
