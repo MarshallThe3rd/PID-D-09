@@ -224,16 +224,16 @@ Total rekomendasi 108453 L, air diberikan simulator 25261 L. Rekomendasi tidak m
 ### 8.4 Semua pelanggaran berupa kekeringan, dan rekomendasi belum menutupnya
 Dari tabel `fact_zone_hourly` (kelembapan tanah per jam pada tiga kedalaman) yang dibandingkan dengan rentang optimal di `dim_crop`, seluruh pengukuran di luar rentang berada di bawah batas bawah tanaman. Tidak ada pengukuran di atas batas atas 45%.
 
-| Blok | Tanaman | Batas bawah | Pengukuran di bawah batas | Persen | Rekomendasi irigasi | Total air (liter) |
-|---|---|---:|---:|---:|---:|---:|
-| BLOK-4 | cabai | 20% | 200 dari 513 | 39,0% | 3 | 19.911 |
-| BLOK-3 | cabai | 20% | 158 dari 513 | 30,8% | 3 | 18.955 |
-| BLOK-1 | jagung | 15% | 57 dari 513 | 11,1% | 3 | 24.123 |
-| BLOK-2 | jagung | 15% | 0 dari 513 | 0% | 3 | 23.894 |
-| BLOK-5 | kedelai | 18% | 0 dari 513 | 0% | 2 | 10.697 |
-| BLOK-6 | kedelai | 18% | 0 dari 513 | 0% | 2 | 10.873 |
+| Blok | Tanaman | Batas bawah | Rekomendasi irigasi | Total air (liter) |
+|---|---|---|---:|---:|
+| BLOK-1 | jagung | 15% | 3 | 24.123 |
+| BLOK-2 | jagung | 15% | 3 | 23.894 |
+| BLOK-3 | cabai | 20% | 3 | 18.955 |
+| BLOK-4 | cabai | 20% | 3 | 19.911 |
+| BLOK-5 | kedelai | 18% | 2 | 10.697 |
+| BLOK-6 | kedelai | 18% | 2 | 10.873 |
 
-Blok cabai paling sering mengalami kondisi terlalu kering. Batas bawah kelembapannya paling tinggi (20%) dan ambang defisitnya paling rendah (8 mm), sehingga kondisi tersebut paling mudah tercapai. Namun, total air yang direkomendasikan untuk blok cabai lebih kecil daripada untuk blok jagung, meskipun jumlah rekomendasinya sama (3). BLOK-1 dan BLOK-2 sama-sama ditanami jagung dengan rentang kelembapan dan ambang defisit yang identik, tetapi hasilnya berbeda (11,1% dan 0% pengukuran di bawah batas). Perbedaan ini berasal dari perilaku simulasi per blok, bukan jenis tanaman.
+Persentase waktu di luar rentang per blok ada pada 8.2. Blok cabai (BLOK-3 dan BLOK-4) berada di dua peringkat teratas karena batas bawah kelembapannya paling tinggi (20%) dan ambang defisitnya paling rendah (8 mm). Namun total air yang direkomendasikan untuk blok cabai lebih kecil daripada untuk blok jagung, meskipun jumlah rekomendasinya sama (3). BLOK-1 dan BLOK-2 sama-sama ditanami jagung dengan rentang kelembapan dan ambang defisit yang identik, tetapi persentasenya berbeda (lihat 8.2). Perbedaan ini berasal dari perilaku simulasi per blok, bukan jenis tanaman.
 
 Defisit neraca air dan kelembapan sensor merupakan dua ukuran terpisah yang belum dikalibrasi satu sama lain. Karena itu, rekomendasi irigasi belum tentu mencegah kelembapan turun di bawah batas bawah. Kalibrasi ambang defisit blok cabai merupakan langkah lanjutan yang paling jelas untuk diuji; ini masih dugaan, bukan hasil yang telah dibuktikan.
 
