@@ -75,13 +75,13 @@ Jalankan dari folder proyek setelah semua kontainer berjalan.
 | Raw MongoDB | `docker compose exec mongo mongosh pid --quiet --eval "db.raw.countDocuments({source:'live'})"` | Angka lebih dari 0 yang terus bertambah tiap dijalankan ulang |
 | Streaming | `docker compose logs spark --tail 20` | Baris `WARN` dari Spark itu wajar. Yang perlu dicurigai hanya `ERROR` atau `Exception` |
 | DAG Airflow | `docker compose exec airflow airflow dags list-runs -d etl_irigasi` | Run berstatus `success`. DAG berjalan terjadwal tiap 10 menit |
-| Data quality | `docker compose exec warehouse psql -U postgres -d dw -c "select * from dq_report order by day, kind"` | Kolom `injected` dan `caught` sama untuk tiap jenis (`dup`, `null`, `range`, `time`). Baris `invalid` bernilai 0 karena kategori cadangan |
+| Data quality | `docker compose exec warehouse psql -U postgres -d dw -c "select * from dq_report order by day, kind"` | Pada data backfill kolom `injected` dan `caught` sama untuk tiap jenis (`dup`, `null`, `range`, `time`); pada data live selisihnya kecil. Baris `invalid` bernilai 0 karena kategori cadangan |
 | Logika (butuh pandas) | `python tests/test_logic.py` | Semua tes lolos, termasuk tunda saat hujan dan cooldown |
 
 Reset total (menghapus semua data dan password Airflow lama): `docker compose down -v`
 
 ## 6. Data kotor
-Simulator menyisipkan empat jenis data kotor: nilai kosong (`null`), duplikat (`dup`), di luar rentang fisik (`range`), dan format waktu salah (`time`, epoch atau WIB). ETL Pandas mendeteksi dan menanganinya, lalu mencatat jumlah yang disisipkan dan yang tertangkap di tabel `dq_report`. Kecocokan angkanya terjadi karena simulator menandai baris yang ia kotori dan ETL menghitung baris yang ia tolak. Ini bukti pipeline bekerja pada data simulasi, bukan klaim akurasi di dunia nyata.
+Simulator menyisipkan empat jenis data kotor: nilai kosong (`null`), duplikat (`dup`), di luar rentang fisik (`range`), dan format waktu salah (`time`, epoch atau WIB). ETL Pandas mendeteksi dan menanganinya, lalu mencatat jumlah yang disisipkan dan yang tertangkap di tabel `dq_report`. Pada data backfill angkanya cocok persis karena simulator menandai baris yang ia kotori dan ETL menghitung baris yang ia tolak. Pada data live ada selisih kecil (pesan yang diputar ulang atau belum sempat diproses, misalnya setelah layanan dihidupkan ulang). Ini bukti pipeline bekerja pada data simulasi, bukan klaim akurasi di dunia nyata.
 
 ## 7. Pemecahan masalah
 | Gejala | Penyebab dan solusi |
