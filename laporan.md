@@ -253,7 +253,7 @@ Berdasarkan riwayat commit Git di semua branch.
 
 | Anggota | Kontribusi |
 |---|---|
-| Akbar Bintang Kusuma (penggerak utama) | Spesifikasi dan tiket; fondasi simulator, validasi telemetry, master data, agregasi coverage, dan chunk ETL; menjalankan, menguji, dan mengintegrasikan pipeline versi ringkas (kode dibantu AI) serta Grafana |
+| Akbar Bintang Kusuma (penggerak utama) | Spesifikasi dan tiket; fondasi simulator, validasi telemetry, master data, agregasi coverage, dan chunk ETL; menjalankan, menguji, dan mengintegrasikan pipeline versi ringkas  serta Grafana |
 | Purnama Ramadhansyah (Rama) | Riset dan kontrak perhitungan FAO-56 (TICKET-003); draf kebijakan event-time (TICKET-004); perancangan awal alur streaming/ET/neraca air/rekomendasi (TICKET-013–017) & data peserta README.md; penyusunan slides.pdf dan refleksi akhir |
 | Gandung Bisma Alvareza (Alva) | Finalisasi kebijakan event-time; pemetaan rubrik; pencatatan keputusan dan tracker; perbaikan validasi master data |
 
