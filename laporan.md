@@ -145,15 +145,15 @@ Simulator menyisipkan empat jenis data kotor. ETL mendeteksi anomali dan menerap
 Jumlah data yang disisipkan dan tertangkap dicatat di `dq_report`. Angka yang sama menunjukkan bahwa, pada data simulasi ini, penanda dari simulator cocok dengan jumlah baris yang ditolak atau dinormalisasi oleh ETL. Hasil ini menguji alur pemrosesan, bukan membuktikan akurasi pada data lapangan.
 
 <!--DQ-->
-Diambil 05-12-2026 20:14 WIB. Hari berjalan dapat sedikit selisih karena data masih masuk.
+Diambil 06-12-2026 11:22 WIB. Hari berjalan dapat sedikit selisih karena data masih masuk.
 
 | jenis | disisipkan | tertangkap |
 |---|---|---|
-| dup | 5680 | 5680 |
+| dup | 8937 | 8977 |
 | invalid | 0 | 0 |
-| null | 5667 | 5667 |
-| range | 5683 | 5683 |
-| time | 13980 | 13980 |
+| null | 8908 | 8893 |
+| range | 8937 | 8927 |
+| time | 22112 | 22080 |
 <!--/DQ-->
 
 ## 7. Perhitungan neraca air dan rekomendasi
@@ -169,7 +169,7 @@ Pengurangan irigasi menggunakan satuan kedalaman air: satu liter per meter perse
 <!--SIGNATURE-->
 | status | jumlah | liter |
 |---|---|---|
-| IRIGASI | 12 | 70913 |
+| IRIGASI | 16 | 108453 |
 
 Contoh rekomendasi:
 
@@ -189,7 +189,7 @@ Contoh rekomendasi:
 Temuan berikut dihitung dari warehouse. Nilainya merupakan cuplikan pada waktu pengisian laporan dan membantu membandingkan pola antarzona; temuan ini bukan pengukuran kebutuhan air yang tervalidasi di lapangan.
 
 <!--TEMUAN-->
-Diambil 05-12-2026 20:14 WIB dari warehouse.
+Diambil 06-12-2026 11:22 WIB dari warehouse.
 
 ### 8.1 Air irigasi tidak merata antar blok
 BLOK-4 menerima air terbanyak (5474 L), BLOK-2 paling sedikit (3490 L).
@@ -204,19 +204,19 @@ BLOK-4 menerima air terbanyak (5474 L), BLOK-2 paling sedikit (3490 L).
 | BLOK-2 | 3490 |
 
 ### 8.2 Waktu di luar kondisi optimal berbeda antar blok
-BLOK-4 paling sering di luar rentang tanaman (37.0% sampel).
+BLOK-3 paling sering di luar rentang tanaman (56.0% sampel).
 
 | blok | persen_di_luar_optimal |
 |---|---|
-| BLOK-4 | 37.0 |
-| BLOK-3 | 33.9 |
-| BLOK-1 | 10.5 |
-| BLOK-2 | 0.5 |
-| BLOK-5 | 0.4 |
+| BLOK-3 | 56.0 |
+| BLOK-4 | 23.5 |
+| BLOK-1 | 6.7 |
+| BLOK-2 | 0.3 |
+| BLOK-5 | 0.3 |
 | BLOK-6 | 0.0 |
 
 ### 8.3 Volume rekomendasi dibanding air yang diberikan
-Total rekomendasi 70913 L, air diberikan simulator 25261 L. Rekomendasi tidak menggerakkan katup, sehingga selisih ini perlu dibaca sebagai bahan kalibrasi, bukan kebutuhan air yang pasti.
+Total rekomendasi 108453 L, air diberikan simulator 25261 L. Rekomendasi tidak menggerakkan katup, sehingga selisih ini perlu dibaca sebagai bahan kalibrasi, bukan kebutuhan air yang pasti.
 <!--/TEMUAN-->
 
 ## 9. Pengujian, reproduksibilitas, dan keterbatasan
